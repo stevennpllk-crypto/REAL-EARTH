@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#07111f"><meta name="description" content="Explore Earth with open global maps, satellite imagery and a 3D globe.">
 <title>REAL EARTH — Explore the planet</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/earth-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"><link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css">
 </head><body><main class="app-shell">
 <header class="topbar"><a class="brand" href="./" aria-label="REAL EARTH home"><span class="brand-mark">◎</span><span>REAL <b>EARTH</b></span></a>
 <form id="search-form" class="search" role="search"><span aria-hidden="true">⌕</span><input id="place-search" type="search" placeholder="Search a city, country or place" autocomplete="off" aria-label="Search a place"><button type="submit" aria-label="Search">Go</button></form>
@@ -15,4 +15,4 @@
 <aside class="info-panel" id="info-panel"><div class="panel-grip"></div><div class="panel-heading"><span class="eyebrow">PLANET EXPLORER</span><span class="live-dot"></span></div><h2 id="place-title">Earth</h2><p id="place-description">Tap anywhere on the globe to inspect its coordinates.</p><div class="coordinate-row"><span>LATITUDE</span><b id="latitude">—</b></div><div class="coordinate-row"><span>LONGITUDE</span><b id="longitude">—</b></div><p class="coverage-note">Imagery detail and 3D data vary by region. Open layers have their own usage policies.</p></aside>
 <div class="attribution-note" id="map-attribution">© OpenStreetMap contributors · Imagery © Esri</div></section>
 <footer class="statusbar"><span><i></i> GLOBAL VIEW</span><span>REAL EARTH · OPEN MAP EDITION</span></footer></main>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script><script src="./app.js" defer></script></body></html>
+<script src="./app-config.js"></script><script src="./app.js" defer></script></body></html>
