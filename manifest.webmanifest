@@ -1,0 +1,11 @@
+{
+  "name": "REAL EARTH — Explore the planet",
+  "short_name": "REAL EARTH",
+  "description": "A global Earth exploration experience.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "orientation": "any",
+  "icons": [{"src":"./assets/earth-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
