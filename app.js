@@ -37,7 +37,7 @@
         map.addLayer({id:'satellite-overlay',type:'raster',source:'esri-imagery',layout:{visibility:'visible'}});
         map.addSource('opentopo',{type:'raster',tiles:['https://tile.opentopomap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:17,attribution:'© OpenStreetMap contributors, SRTM | © OpenTopoMap'});
         map.addLayer({id:'relief-overlay',type:'raster',source:'opentopo',layout:{visibility:'none'}});
-        setLayer('satellite');setStatus('Map ready · drag to explore the globe');
+        document.getElementById('map').classList.add('is-ready');setLayer('satellite');setStatus('Map ready · drag to explore the globe');
       });
       map.on('click',e=>{const{lng,lat}=e.lngLat;if(marker)marker.remove();marker=new maplibregl.Marker({color:'#55c5ff'}).setLngLat([lng,lat]).addTo(map);updatePlace('Selected location','Coordinates selected directly on the map.',lat,lng);});
       map.on('error',e=>{if(e&&e.error)setStatus('A map tile could not load. Other map areas may still work.');});
