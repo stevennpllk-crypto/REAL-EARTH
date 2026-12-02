@@ -1,26 +1,25 @@
 # REAL EARTH
 
-A touch-first global Earth explorer for web and Android (installable PWA). This edition uses open map services and does not require a Google Maps API key.
+Touch-first global Earth explorer for web and Android (installable PWA), powered by Google Maps Platform.
 
 ## Features
-- Interactive globe projection powered by MapLibre GL JS.
-- OpenStreetMap street map, Esri World Imagery satellite layer, and OpenTopoMap relief layer.
-- Place search using OpenStreetMap Nominatim (one request per explicit search).
-- Tap-to-inspect coordinates, browser geolocation, zoom, compass, scale, and a tilted globe view.
+- Google Maps JavaScript API with satellite, hybrid, roadmap and terrain layers.
+- Place search through the Google Maps Geocoder.
+- Tap-to-inspect coordinates, browser geolocation, zoom and Street View where coverage exists.
 - Installable PWA shell for supported Android browsers.
 
-## Data coverage and limitations
-- Satellite imagery resolution, age, and availability vary by region and zoom level.
-- OpenTopoMap is a rendered topographic map, not a 3D terrain elevation engine.
-- The 3D control tilts the globe/map view; this version does not claim photorealistic 3D buildings or Street View.
-- Search uses the public Nominatim service. It is rate-limited and must not be used for autocomplete, bulk queries, or high-volume production traffic.
-- Map tiles are provided by independent services. Their usage policies, attribution requirements, availability, and rate limits apply.
+## Configure the API key
+1. Enable Maps JavaScript API in Google Cloud.
+2. Restrict the browser key by HTTP referrer to `https://stevennpllk-crypto.github.io/REAL-EARTH/*` and restrict API usage to Maps JavaScript API.
+3. In GitHub Settings → Secrets and variables → Actions, create `GOOGLE_MAPS_API_KEY`.
+4. The Pages workflow writes the key to `app-config.js` during deployment.
 
-## Run
-Serve the repository over HTTPS (or localhost) and open index.html. No API key or billing setup is required for this initial open-data configuration.
+**Security note:** Maps JavaScript browser keys are sent to the browser and are visible to visitors. GitHub Secrets protects the key in source/workflow configuration, not after it is delivered to the client. HTTP-referrer and API restrictions are essential. Do not reuse this key as a server credential.
 
-## GitHub Pages
-In repository Settings → Pages, select GitHub Actions as the deployment source. The workflow in .github/workflows/pages.yml publishes the repository root.
+Google Maps Platform may incur charges. Review usage and billing limits; do not enable additional paid APIs without approval. 3D imagery and Street View vary by location and device.
+
+## Deploy
+In repository Settings → Pages, choose GitHub Actions as the source. Pushes to `main` trigger deployment.
 
 ## Android
-Open the deployed HTTPS site in Chrome and choose Add to Home screen. The web app is responsive and touch-first; it is not yet a native APK.
+After deployment over HTTPS, open the site in Chrome and choose Add to Home screen. This is an installable web app, not a native APK.
