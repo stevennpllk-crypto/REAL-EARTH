@@ -20,8 +20,8 @@
   }catch(e){setStatus('Google Maps initialization failed. Check API access and browser console.');}
  }
  window.gm_authFailure=()=>setStatus('Google rejected this key. Check API restrictions, enabled APIs and billing configuration.');
- const key=window.REAL_EARTH_CONFIG&&window.REAL_EARTH_CONFIG.GOOGLE_MAPS_API_KEY;
- if(!key){setStatus('Google Maps key is not configured in deployment settings.');return;}
- const script=document.createElement('script');script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&callback=initRealEarthMap&loading=async&v=weekly';script.async=true;script.defer=true;window.initRealEarthMap=initRealEarthMap;script.onerror=()=>setStatus('Google Maps could not load. Check key and internet connection.');document.head.appendChild(script);
  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ const key=window.REAL_EARTH_CONFIG&&window.REAL_EARTH_CONFIG.GOOGLE_MAPS_API_KEY;
+ if(!key||key==='YOUR_GOOGLE_MAPS_API_KEY'){setStatus('Google Maps key is not configured. Add a restricted browser key to app-config.js or the deployment secret.');return;}
+ const script=document.createElement('script');script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&callback=initRealEarthMap&loading=async&v=weekly';script.async=true;script.defer=true;window.initRealEarthMap=initRealEarthMap;script.onerror=()=>setStatus('Google Maps could not load. Check key and internet connection.');document.head.appendChild(script);
 })();
