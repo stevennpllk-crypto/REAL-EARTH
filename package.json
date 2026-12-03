@@ -1,0 +1,19 @@
+{
+  "name": "real-earth-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android wrapper for the REAL EARTH explorer",
+  "scripts": {
+    "web:prepare": "node scripts/prepare-web.mjs",
+    "android:add": "npm run web:prepare && cap add android",
+    "android:sync": "npm run web:prepare && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
