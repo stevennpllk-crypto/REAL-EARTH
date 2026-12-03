@@ -21,5 +21,16 @@ Google Maps Platform may incur charges. Review usage and billing limits; do not 
 ## Deploy
 In repository Settings → Pages, choose GitHub Actions as the source. Pushes to `main` trigger deployment.
 
-## Android
-After deployment over HTTPS, open the site in Chrome and choose Add to Home screen. This is an installable web app, not a native APK.
+## Android APK (Capacitor)
+
+The repository now includes a Capacitor wrapper configuration. To generate the native Android project on a computer with Node.js 20+ and Android Studio:
+
+1. Install dependencies with `npm install`.
+2. Create a local, untracked `app-config.js` containing your restricted Google Maps browser key. Do not commit this file.
+3. Run `npm run android:add` once to generate the Android project.
+4. For later web changes, run `npm run android:sync`.
+5. Open the project with `npm run android:open`, then build a debug APK in Android Studio (Build → Build Bundle(s) / APK(s) → Build APK(s)).
+
+The APK can then be uploaded manually to Appetize at https://appetize.io/upload. Appetize upload and emulator testing have not yet been performed; they require a built APK and access to an Appetize account. This repository change does not use Ramus or GitHub Actions as an emulator.
+
+For a browser-only install, open the deployed HTTPS site in Chrome and choose Add to Home screen.
