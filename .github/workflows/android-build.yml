@@ -42,6 +42,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Capacitor dependencies
         run: npm install
@@ -78,24 +80,35 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload to Appetize (optional)
-        id: appetize
+  appetize:
+    name: Upload APK to Appetize (optional)
+    runs-on: ubuntu-latest
+    needs: build
+    env:
+      APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: real-earth-debug-apk
+          path: build-output
+
+      - name: Upload to Appetize
+        id: upload
         if: ${{ env.APPETIZE_API_TOKEN != '' }}
         uses: appetizeio/github-action-appetize@v1.1.0
-        env:
-          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
         with:
-          apiToken: ${{ secrets.APPETIZE_API_TOKEN }}
+          apiToken: ${{ env.APPETIZE_API_TOKEN }}
           publicKey: ${{ secrets.APPETIZE_PUBLIC_KEY }}
-          appFile: android/app/build/outputs/apk/debug/app-debug.apk
+          appFile: build-output/app-debug.apk
           platform: android
           timeout: 3600
           note: "REAL EARTH Android debug build"
 
       - name: Publish emulator link
-        if: ${{ steps.appetize.outputs.publicKey != '' }}
+        if: ${{ steps.upload.outputs.publicKey != '' }}
         env:
-          APPETIZE_PUBLIC_KEY: ${{ steps.appetize.outputs.publicKey }}
+          APPETIZE_PUBLIC_KEY: ${{ steps.upload.outputs.publicKey }}
         run: |
           echo "## Appetize emulator" >> "$GITHUB_STEP_SUMMARY"
           echo "https://appetize.io/app/$APPETIZE_PUBLIC_KEY" >> "$GITHUB_STEP_SUMMARY"
