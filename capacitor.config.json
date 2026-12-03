@@ -1,0 +1,10 @@
+{
+  "appId": "com.stevennpllk.realearth",
+  "appName": "REAL EARTH",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}
