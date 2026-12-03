@@ -1,0 +1,107 @@
+name: Build REAL EARTH Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "assets/**"
+      - "package.json"
+      - "capacitor.config.json"
+      - "scripts/prepare-web.mjs"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-earth-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Configure restricted Google Maps browser key
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          if [ -n "$GOOGLE_MAPS_API_KEY" ]; then
+            printf 'window.REAL_EARTH_CONFIG = { GOOGLE_MAPS_API_KEY: "%s" };\n' "$GOOGLE_MAPS_API_KEY" > app-config.js
+          else
+            printf 'window.REAL_EARTH_CONFIG = {};\n' > app-config.js
+            echo "::warning::GOOGLE_MAPS_API_KEY is not configured; the APK will show the map-key warning."
+          fi
+
+      - name: Prepare web assets
+        run: npm run web:prepare
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-earth-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload to Appetize (optional)
+        id: appetize
+        if: ${{ env.APPETIZE_API_TOKEN != '' }}
+        uses: appetizeio/github-action-appetize@v1.1.0
+        env:
+          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+        with:
+          apiToken: ${{ secrets.APPETIZE_API_TOKEN }}
+          publicKey: ${{ secrets.APPETIZE_PUBLIC_KEY }}
+          appFile: android/app/build/outputs/apk/debug/app-debug.apk
+          platform: android
+          timeout: 3600
+          note: "REAL EARTH Android debug build"
+
+      - name: Publish emulator link
+        if: ${{ steps.appetize.outputs.publicKey != '' }}
+        env:
+          APPETIZE_PUBLIC_KEY: ${{ steps.appetize.outputs.publicKey }}
+        run: |
+          echo "## Appetize emulator" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://appetize.io/app/$APPETIZE_PUBLIC_KEY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain skipped Appetize upload
+        if: ${{ env.APPETIZE_API_TOKEN == '' }}
+        run: |
+          echo "## Appetize upload not configured" >> "$GITHUB_STEP_SUMMARY"
+          echo "The APK artifact was built. Add the repository secret APPETIZE_API_TOKEN to enable automatic Appetize upload on the next run." >> "$GITHUB_STEP_SUMMARY"
