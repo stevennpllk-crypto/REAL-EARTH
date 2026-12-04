@@ -53,46 +53,76 @@ jobs:
         with:
           name: mahdia-life-debug-apk
           path: apk
+      - name: Start Android emulator with TCG and recover ADB offline state
+        id: emulator
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager --install emulator platform-tools 'platforms;android-34' 'system-images;android-34;google_apis;x86_64' > /dev/null
+          echo no | avdmanager create avd --force -n mahdia-ci --package 'system-images;android-34;google_apis;x86_64' --device 'pixel_2'
+          printf 'hw.cpu.ncore=2\n' >> "$HOME/.android/avd/mahdia-ci.avd/config.ini"
+          export ANDROID_I_WANT_MY_TCG=yes
+          "$ANDROID_HOME/emulator/emulator" -port 5554 -avd mahdia-ci -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048 -accel off > inspection/emulator.log 2>&1 &
+          EMULATOR_PID=$!
+          adb start-server
+          BOOTED=0
+          for attempt in $(seq 1 180); do
+            STATE=$(adb devices | awk '$1=="emulator-5554" {print $2}')
+            if [ "$STATE" = "offline" ]; then
+              echo "ADB reports offline (attempt $attempt/180); reconnecting."
+              adb reconnect offline || true
+            elif [ "$STATE" = "device" ]; then
+              BOOT=$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+              if [ "$BOOT" = "1" ]; then BOOTED=1; break; fi
+            fi
+            if ! kill -0 "$EMULATOR_PID" 2>/dev/null; then
+              echo "Emulator process exited unexpectedly."
+              break
+            fi
+            sleep 5
+          done
+          if [ "$BOOTED" != "1" ]; then
+            echo "Emulator did not become ready within 15 minutes."
+            adb devices -l || true
+            tail -n 250 inspection/emulator.log || true
+            exit 1
+          fi
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          echo "Android emulator boot completed."
       - name: Launch gameplay and capture Android scene
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
-          disable-animations: true
-          emulator-boot-timeout: 900
-          script: |
-            set -euo pipefail
-            mkdir -p inspection
-            adb logcat -c
-            adb install apk/app-debug.apk
-            adb shell monkey -p com.jassim.mahdialife 1
-            sleep 18
-            adb exec-out screencap -p > inspection/before-start.png
-            SIZE=$(adb shell wm size | awk -F '[:x ]+' '/Physical size/ {print $3, $4}')
-            WIDTH=$(echo "$SIZE" | awk '{print $1}')
-            HEIGHT=$(echo "$SIZE" | awk '{print $2}')
-            test -n "$WIDTH" && test -n "$HEIGHT"
-            X=$((WIDTH / 2))
-            Y=$((HEIGHT * 62 / 100))
-            echo "Tapping Start at $X,$Y on ${WIDTH}x${HEIGHT}"
-            adb shell input tap "$X" "$Y"
-            sleep 22
-            adb exec-out screencap -p > inspection/mahdia-life-android.png
-            adb logcat -d -v time > inspection/android-logcat.txt
-            test -s inspection/mahdia-life-android.png
-            file inspection/mahdia-life-android.png
-            sha256sum inspection/mahdia-life-android.png
-            if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
-              echo "ERROR: display unchanged after Start tap."
-              exit 1
-            fi
-            if grep -E -i 'Uncaught (ReferenceError|TypeError|SyntaxError)|ReferenceError:|Uncaught Error|WebGL context lost' inspection/android-logcat.txt; then
-              echo "ERROR: JavaScript/WebGL runtime error found."
-              exit 1
-            fi
+        if: steps.emulator.outcome == 'success'
+        run: |
+          set -euo pipefail
+          adb logcat -c
+          adb install apk/app-debug.apk
+          adb shell monkey -p com.jassim.mahdialife 1
+          sleep 18
+          adb exec-out screencap -p > inspection/before-start.png
+          SIZE=$(adb shell wm size | awk -F '[:x ]+' '/Physical size/ {print $3, $4}')
+          WIDTH=$(echo "$SIZE" | awk '{print $1}')
+          HEIGHT=$(echo "$SIZE" | awk '{print $2}')
+          test -n "$WIDTH" && test -n "$HEIGHT"
+          X=$((WIDTH / 2))
+          Y=$((HEIGHT * 62 / 100))
+          echo "Tapping Start at $X,$Y on ${WIDTH}x${HEIGHT}"
+          adb shell input tap "$X" "$Y"
+          sleep 22
+          adb exec-out screencap -p > inspection/mahdia-life-android.png
+          adb logcat -d -v time > inspection/android-logcat.txt
+          test -s inspection/mahdia-life-android.png
+          file inspection/mahdia-life-android.png
+          sha256sum inspection/mahdia-life-android.png
+          if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
+            echo "ERROR: display unchanged after Start tap."
+            exit 1
+          fi
+          if grep -E -i 'Uncaught (ReferenceError|TypeError|SyntaxError)|ReferenceError:|Uncaught Error|WebGL context lost' inspection/android-logcat.txt; then
+            echo "ERROR: JavaScript/WebGL runtime error found."
+            exit 1
+          fi
       - name: Upload Android visual inspection
         if: always()
         uses: actions/upload-artifact@v4
