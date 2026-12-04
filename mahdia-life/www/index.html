@@ -94,8 +94,7 @@ const curbReflect=new THREE.MeshStandardMaterial({color:0xe4d6b8,metalness:.22,r
 for(let z=-58;z<60;z+=1.8){const stud=new THREE.Mesh(new THREE.BoxGeometry(.12,.045,.12),curbReflect);stud.position.set(-4.9,.09,z);scene.add(stud)}
 // Street furniture: bollards, bins and detailed promenade lamps with warm emissive housings.
 const bollardMat=new THREE.MeshStandardMaterial({color:0xddd2bd,roughness:.72}),binMat=new THREE.MeshStandardMaterial({color:0x244b59,metalness:.55,roughness:.48});
-for(let z=-52;z<56;z+=13){const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.82,12),bollardMat);post.position.set(5.65,.42,z);post.castShadow=true;scene.add(post);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,12),rimMat);cap.position.set(5.65,.86,z);scene.add(cap);
- const bin=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.29,.78,12),binMat);body.position.y=.39;bin.add(body);const lid=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.09,12),rimMat);lid.position.y=.83;bin.add(lid);bin.position.set(4.7,0,z+2);scene.add(bin)}
+// Street furniture is instantiated after rimMat is initialized.
 // More precise renderer color pipeline and physically based light response.
 renderer.toneMappingExposure=1.18;renderer.outputColorSpace=THREE.SRGBColorSpace;
 
@@ -140,6 +139,8 @@ const carPaint=new THREE.MeshStandardMaterial({color:0x101b25,metalness:.82,roug
 const carGlass=new THREE.MeshPhysicalMaterial({color:0x172c3b,metalness:.28,roughness:.12,transparent:true,opacity:.9});
 const tireMat=new THREE.MeshStandardMaterial({color:0x101214,roughness:.96});
 const rimMat=new THREE.MeshStandardMaterial({color:0xaeb8bf,metalness:.9,roughness:.22});
+for(let z=-52;z<56;z+=13){const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.82,12),bollardMat);post.position.set(5.65,.42,z);post.castShadow=true;scene.add(post);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,12),rimMat);cap.position.set(5.65,.86,z);scene.add(cap);
+ const bin=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.29,.78,12),binMat);body.position.y=.39;bin.add(body);const lid=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.09,12),rimMat);lid.position.y=.83;bin.add(lid);bin.position.set(4.7,0,z+2);scene.add(bin)}
 const lampMat=new THREE.MeshStandardMaterial({color:0xfff2d2,emissive:0xffd58a,emissiveIntensity:.7});
 function makeSedan(x,z,color=0x101b25){
  const g=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color,metalness:.78,roughness:.22});
