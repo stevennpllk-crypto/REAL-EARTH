@@ -35,6 +35,12 @@ jobs:
           sed -i "s/from 'three'/from '.\/three.module.js'/g" www/vendor/GLTFLoader.js
           test -s www/vendor/three.module.js
           test -s www/vendor/GLTFLoader.js
+          sed -i "s/from 'three'/from '..\/vendor\/three.module.js'/g" www/utils/BufferGeometryUtils.js
+          test -s www/utils/BufferGeometryUtils.js
+          if grep -nE "from ['\"]three['\"]|import\(['\"]three['\"]\)" www/vendor/GLTFLoader.js www/utils/BufferGeometryUtils.js; then
+            echo "Unresolved bare Three.js import remains."
+            exit 1
+          fi
       - name: Cache free Ara 3D character data
         uses: actions/cache@v4
         with:
