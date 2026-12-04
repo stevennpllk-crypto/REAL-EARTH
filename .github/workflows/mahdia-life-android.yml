@@ -169,6 +169,7 @@ jobs:
           timeout 20s adb shell input swipe 588 1095 632 1095 1800
           sleep 3
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
+          adb logcat -d -v time > inspection/android-logcat.txt
           if cmp -s inspection/mahdia-life-android.png inspection/after-movement.png; then
             echo "ERROR: display unchanged after joystick movement."
             exit 1
@@ -197,7 +198,7 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.emulator.outcome }}" != "success" ]; then
-            echo "Android emulator boot failed; inspect inspection/emulator.log in the uploaded artifact."
+            echo "Android gameplay inspection failed; inspect screenshots, android-logcat.txt and emulator.log in the uploaded artifact."
             exit 1
           fi
   appetize:
