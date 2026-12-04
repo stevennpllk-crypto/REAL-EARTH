@@ -131,6 +131,13 @@ jobs:
           path: inspection/
           if-no-files-found: warn
           retention-days: 7
+      - name: Mark inspection failed if emulator could not boot
+        if: always()
+        run: |
+          if [ "${{ steps.emulator.outcome }}" != "success" ]; then
+            echo "Android emulator boot failed; inspect inspection/emulator.log in the uploaded artifact."
+            exit 1
+          fi
   appetize:
     runs-on: ubuntu-latest
     needs: build
