@@ -64,7 +64,14 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
+          set +e
           yes | sdkmanager --licenses > /dev/null
+          LICENSE_STATUS=(${PIPESTATUS[@]})
+          set -e
+          if [ "${LICENSE_STATUS[1]}" -ne 0 ]; then
+            echo "sdkmanager license acceptance failed with exit code ${LICENSE_STATUS[1]}."
+            exit "${LICENSE_STATUS[1]}"
+          fi
           sdkmanager --install emulator platform-tools 'platforms;android-34' 'system-images;android-34;google_apis;x86_64' > /dev/null
           echo no | avdmanager create avd --force -n mahdia-ci --package 'system-images;android-34;google_apis;x86_64' --device 'pixel_2'
           printf 'hw.cpu.ncore=2\n' >> "$HOME/.android/avd/mahdia-ci.avd/config.ini"
@@ -99,7 +106,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
           echo "Android emulator boot completed."
       - name: Launch gameplay and capture Android scene
-        if: steps.emulator.conclusion == 'success'
+        if: steps.emulator.outcome == 'success'
         timeout-minutes: 5
         run: |
           set -euxo pipefail
