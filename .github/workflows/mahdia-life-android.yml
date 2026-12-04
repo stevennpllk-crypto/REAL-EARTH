@@ -24,6 +24,10 @@ jobs:
         with:
           packages: platform-tools
       - run: npm install
+      - name: Validate Three.js module JavaScript syntax
+        run: |
+          node -e "const fs=require('fs');const s=fs.readFileSync('www/index.html','utf8');const m=s.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/);if(!m)throw new Error('Three.js module script not found');fs.writeFileSync('/tmp/mahdia-life-module.mjs',m[1]);"
+          node --check /tmp/mahdia-life-module.mjs
       - run: npx cap add android
       - run: npx cap sync android
       - run: ./gradlew --no-daemon assembleDebug
@@ -33,6 +37,61 @@ jobs:
           name: mahdia-life-debug-apk
           path: mahdia-life/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+  inspect:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mahdia-life-debug-apk
+          path: apk
+      - name: Launch gameplay and capture Android scene
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p inspection
+            adb logcat -c
+            adb install apk/app-debug.apk
+            adb shell monkey -p com.jassim.mahdialife 1
+            sleep 18
+            adb exec-out screencap -p > inspection/before-start.png
+            SIZE=$(adb shell wm size | awk -F '[:x ]+' '/Physical size/ {print $3, $4}')
+            WIDTH=$(echo "$SIZE" | awk '{print $1}')
+            HEIGHT=$(echo "$SIZE" | awk '{print $2}')
+            test -n "$WIDTH" && test -n "$HEIGHT"
+            X=$((WIDTH / 2))
+            Y=$((HEIGHT * 62 / 100))
+            echo "Tapping Start at $X,$Y on ${WIDTH}x${HEIGHT}"
+            adb shell input tap "$X" "$Y"
+            sleep 22
+            adb exec-out screencap -p > inspection/mahdia-life-android.png
+            adb logcat -d -v time > inspection/android-logcat.txt
+            test -s inspection/mahdia-life-android.png
+            file inspection/mahdia-life-android.png
+            sha256sum inspection/mahdia-life-android.png
+            if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
+              echo "ERROR: display unchanged after Start tap."
+              exit 1
+            fi
+            if grep -E -i 'Uncaught (ReferenceError|TypeError|SyntaxError)|ReferenceError:|Uncaught Error|WebGL context lost' inspection/android-logcat.txt; then
+              echo "ERROR: JavaScript/WebGL runtime error found."
+              exit 1
+            fi
+      - name: Upload Android visual inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahdia-life-android-inspection
+          path: inspection/
+          if-no-files-found: error
+          retention-days: 7
   appetize:
     runs-on: ubuntu-latest
     needs: build
