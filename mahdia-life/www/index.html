@@ -19,8 +19,8 @@ window.__MAHDIA_START_GAME__=function(){
 };
 </script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from './vendor/three.module.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 window.__MAHDIA_LIFE__=window.__MAHDIA_LIFE__||{booted:false,started:false,frames:0,error:null};
 window.addEventListener('error',event=>{window.__MAHDIA_LIFE__.error=event.message||'runtime error';});
 window.addEventListener('unhandledrejection',event=>{window.__MAHDIA_LIFE__.error=String(event.reason||'unhandled rejection');});
