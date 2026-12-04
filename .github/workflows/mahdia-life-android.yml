@@ -164,8 +164,23 @@ jobs:
           Y=$((HEIGHT * 60 / 100))
           echo "Tapping Start near button center at $X,$Y on ${WIDTH}x${HEIGHT}"
           timeout 20s adb shell input tap "$X" "$Y"
-          # High-detail GLB is 36 MB; allow WebView time to finish parsing and uploading it to WebGL.
-          sleep 30
+          # Wait for the actual GLB-ready signal instead of sleeping a fixed 30 seconds.
+          # This returns early on fast runners while retaining a 75-second safety limit.
+          CHARACTER_READY=0
+          for attempt in $(seq 1 38); do
+            if adb logcat -d -v brief | grep -q 'MAHDIA_CHARACTER_LOADED'; then
+              CHARACTER_READY=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$CHARACTER_READY" != "1" ]; then
+            echo "Character did not report ready within 76 seconds."
+            adb logcat -d -v time > inspection/android-logcat.txt
+            grep -E 'MAHDIA_CHARACTER|Character GLB|Character setup' inspection/android-logcat.txt || true
+            exit 1
+          fi
+          sleep 3
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
             echo "Start tap did not change the screen; retrying at the exact button center."
@@ -185,7 +200,7 @@ jobs:
           JOY_END_X=$((JOY_X + 38))
           echo "Testing the bottom-right joystick from ${JOY_X},${JOY_Y} to ${JOY_END_X},${JOY_Y}..."
           timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 2500
-          sleep 8
+          sleep 4
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
           if cmp -s inspection/mahdia-life-android.png inspection/after-movement.png; then
