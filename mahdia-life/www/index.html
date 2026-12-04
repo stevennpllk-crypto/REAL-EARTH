@@ -124,6 +124,35 @@ for(let x=17.8;x<24.5;x+=1.1){box(x,6.85,-40,.38,.72,.42,fortLight);box(x,6.85,-
 const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.72});
 for(let i=0;i<13;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1.15+(j%2)*.35,10,8),cloudMat);puff.position.set(j*.95,(j%2)*.25,0);cloud.add(puff)}cloud.position.set(-45+i*8,23+(i%3)*2,-75-(i%4)*8);scene.add(cloud)}
 
+
+// WATER SURFACE UPGRADE: physically shaded Mediterranean water with a moving procedural normal/bump map.
+const waterCanvas=document.createElement('canvas');waterCanvas.width=waterCanvas.height=256;const wc=waterCanvas.getContext('2d');wc.fillStyle='#858585';wc.fillRect(0,0,256,256);
+for(let i=0;i<180;i++){wc.strokeStyle='rgba(255,255,255,'+(0.08+Math.random()*.2)+')';wc.lineWidth=.6+Math.random()*1.8;wc.beginPath();const x=Math.random()*256,y=Math.random()*256;wc.moveTo(x,y);wc.bezierCurveTo(x+8,y-4,x+18,y+5,x+30,y+Math.random()*5);wc.stroke()}
+const waterBump=new THREE.CanvasTexture(waterCanvas);waterBump.wrapS=waterBump.wrapT=THREE.RepeatWrapping;waterBump.repeat.set(5,22);
+const waterMaterial=new THREE.MeshPhysicalMaterial({color:0x287f9d,metalness:.32,roughness:.17,clearcoat:1,clearcoatRoughness:.12,bumpMap:waterBump,bumpScale:.12});
+const waterSurface=new THREE.Mesh(new THREE.PlaneGeometry(25,130,1,1),waterMaterial);waterSurface.rotation.x=-Math.PI/2;waterSurface.position.set(19,-.012,0);scene.add(waterSurface);
+// A thin wet-stone strip gives the waterfront edge a subtle reflective highlight.
+const wetStone=new THREE.Mesh(new THREE.PlaneGeometry(1.05,130),new THREE.MeshPhysicalMaterial({color:0x8e9a98,metalness:.18,roughness:.24,clearcoat:.8}));wetStone.rotation.x=-Math.PI/2;wetStone.position.set(7.05,.012,0);scene.add(wetStone);
+// Character refinement: black sports shirt, sleeves, exposed forearms, neck and shoe silhouettes.
+const shirtBlack=new THREE.MeshStandardMaterial({color:0x11171d,roughness:.82});
+const skinPbr=new THREE.MeshStandardMaterial({color:0xb98162,roughness:.78});
+const shoeBlack=new THREE.MeshStandardMaterial({color:0x080b0e,roughness:.88});
+arms.forEach(a=>a.material=shirtBlack);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.28,12),skinPbr);neck.position.set(0,2.16,0);player.add(neck);
+for(const side of [-1,1]){
+ const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.28,3,7),shirtBlack);sleeve.position.set(side*.58,1.88,0);sleeve.rotation.z=side*.22;player.add(sleeve);
+ const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,7),skinPbr);forearm.position.set(side*.64,1.25,0);forearm.rotation.z=side*.08;player.add(forearm);
+ const shoe=new THREE.Mesh(new THREE.BoxGeometry(.39,.19,.58),shoeBlack);shoe.position.set(side*.23,.12,-.12);player.add(shoe);
+ const cuff=new THREE.Mesh(new THREE.TorusGeometry(.108,.025,6,12),shirtBlack);cuff.rotation.x=Math.PI/2;cuff.position.set(side*.64,1.0,0);player.add(cuff);
+}
+// Fine facade glazing: reflective blue-grey glass panes and window frames along both building rows.
+const glassPbr=new THREE.MeshPhysicalMaterial({color:0x7195a2,metalness:.42,roughness:.18,clearcoat:.8});
+for(let z=-50;z<52;z+=11){for(const x of [-17,-1]){for(const wx of [-1.5,0,1.5]){const pane=new THREE.Mesh(new THREE.PlaneGeometry(.56,.7),glassPbr);pane.position.set(x+wx,2.0,z+3.665);scene.add(pane);const sill=box(x+wx,1.59,z+3.83,.72,.07,.28,trimMat);}}}
+// Additional Mediterranean roof silhouettes and rooftop water tanks.
+const tankMat=new THREE.MeshStandardMaterial({color:0x9ca9a8,metalness:.25,roughness:.48});
+for(let z=-44;z<50;z+=22){for(const x of [-17,-1]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.05,14),tankMat);tank.position.set(x+1.35,5.85,z);tank.castShadow=true;scene.add(tank);const lid=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.09,14),rimMat);lid.position.set(x+1.35,6.42,z);scene.add(lid)}}
+// Flag cloth flutter and water texture drift are updated in the main render loop.
+
 // distant fort-like landmark and coastal beacon
 box(21,3,-35,8,6,9,mat(0xc5b28f));box(21,6.2,-35,9,.5,10,mat(0x9c8768));box(24,8,-35,2,4,2,mat(0xd5c6a8));
 const marker=new THREE.Mesh(new THREE.TorusGeometry(.9,.12,8,24),gold);marker.position.set(0,1.8,-22);scene.add(marker);const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2,8),gold);beacon.position.set(0,1,-22);scene.add(beacon);
@@ -133,7 +162,7 @@ let active=false,moveX=0,moveY=0,running=false,camMode=0,mission=false,jumpV=0;c
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
 function canOccupy(x,z){if(x < -23 || x > 5.8 || z < -58 || z > 58)return false;for(const b of colliders){const dx=Math.max(Math.abs(x-b.x)-b.halfW,0),dz=Math.max(Math.abs(z-b.z)-b.halfD,0);if(dx*dx+dz*dz<.01)return false;}return true}
 function updateCamera(dt){const offsets=[[0,4.3,8],[0,7.5,12],[5,3.5,8]];const o=offsets[camMode];const target=new THREE.Vector3(player.position.x+o[0],player.position.y+o[1],player.position.z+o[2]);camera.position.lerp(target,1-Math.exp(-8*dt));camera.lookAt(player.position.x,1.45,player.position.z-1.8)}
-function frame(t){requestAnimationFrame(frame);if(active){const dt=Math.min(clock.getDelta(),.05),speed=(running?.105:.055)*dt*60;const nextX=player.position.x+moveX*speed,nextZ=player.position.z-moveY*speed;if(canOccupy(nextX,player.position.z))player.position.x=nextX;if(canOccupy(player.position.x,nextZ))player.position.z=nextZ;if(Math.abs(moveX)+Math.abs(moveY)>.05){player.rotation.y=Math.atan2(moveX,moveY);legs[0].rotation.x=Math.sin(t*.012)*.65;legs[1].rotation.x=-Math.sin(t*.012)*.65;arms[0].rotation.x=-Math.sin(t*.012)*.42;arms[1].rotation.x=Math.sin(t*.012)*.42}else{legs.forEach(l=>l.rotation.x=0);arms.forEach(a=>a.rotation.x=0)}player.position.y=Math.max(0,player.position.y+jumpV*dt*60);jumpV-=.012*dt*60;if(player.position.y<0){player.position.y=0;jumpV=0}marker.rotation.y+=.025*dt*60;marker.position.y=1.8+Math.sin(t*.004)*.2;for(const w of seaGlints){w.glint.position.x=12+Math.sin(t*.0007+w.phase)*1.1+(w.phase%4);w.foam.material.opacity=.32+Math.sin(t*.002+w.phase)*.12;}for(const p of cityPeople){p.g.position.z+=p.speed*dt;if(p.g.position.z>53)p.g.position.z=-53;if(p.g.position.z< -53)p.g.position.z=53;p.legs[0].rotation.x=Math.sin(t*.006+p.phase)*.55;p.legs[1].rotation.x=-Math.sin(t*.006+p.phase)*.55;p.g.rotation.y=p.speed>0?Math.PI:0;}if(!mission){const d=Math.round(Math.hypot(player.position.x,player.position.z+22));task.innerHTML='المهمة الحالية ◆<br>العلامة الذهبية تبعد '+d+' م';}updateCamera(dt);}drawMiniMap();renderer.render(scene,camera)}
+function frame(t){requestAnimationFrame(frame);if(active){const dt=Math.min(clock.getDelta(),.05),speed=(running?.105:.055)*dt*60;const nextX=player.position.x+moveX*speed,nextZ=player.position.z-moveY*speed;if(canOccupy(nextX,player.position.z))player.position.x=nextX;if(canOccupy(player.position.x,nextZ))player.position.z=nextZ;if(Math.abs(moveX)+Math.abs(moveY)>.05){player.rotation.y=Math.atan2(moveX,moveY);legs[0].rotation.x=Math.sin(t*.012)*.65;legs[1].rotation.x=-Math.sin(t*.012)*.65;arms[0].rotation.x=-Math.sin(t*.012)*.42;arms[1].rotation.x=Math.sin(t*.012)*.42}else{legs.forEach(l=>l.rotation.x=0);arms.forEach(a=>a.rotation.x=0)}player.position.y=Math.max(0,player.position.y+jumpV*dt*60);jumpV-=.012*dt*60;if(player.position.y<0){player.position.y=0;jumpV=0}marker.rotation.y+=.025*dt*60;marker.position.y=1.8+Math.sin(t*.004)*.2;for(const w of seaGlints){w.glint.position.x=12+Math.sin(t*.0007+w.phase)*1.1+(w.phase%4);w.foam.material.opacity=.32+Math.sin(t*.002+w.phase)*.12;}waterBump.offset.x=(t*.000006)%1;waterBump.offset.y=(t*.000012)%1;tunisianFlag.geometry.attributes.position.needsUpdate=true;const flagPos=tunisianFlag.geometry.attributes.position;for(let vi=0;vi<flagPos.count;vi++){const vx=flagPos.getX(vi),vy=flagPos.getY(vi);flagPos.setZ(vi,Math.sin(t*.002+vx*3+vy*2)*.055*vx)}flagPos.needsUpdate=true;for(const p of cityPeople){p.g.position.z+=p.speed*dt;if(p.g.position.z>53)p.g.position.z=-53;if(p.g.position.z< -53)p.g.position.z=53;p.legs[0].rotation.x=Math.sin(t*.006+p.phase)*.55;p.legs[1].rotation.x=-Math.sin(t*.006+p.phase)*.55;p.g.rotation.y=p.speed>0?Math.PI:0;}if(!mission){const d=Math.round(Math.hypot(player.position.x,player.position.z+22));task.innerHTML='المهمة الحالية ◆<br>العلامة الذهبية تبعد '+d+' م';}updateCamera(dt);}drawMiniMap();renderer.render(scene,camera)}
 scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});status.textContent='ULTRA GRAPHICS • ظلال عالية الدقة • Anti-Aliasing';
 camera.position.set(0,5,24);camera.lookAt(0,1,12);requestAnimationFrame(frame);
 document.querySelector('#play').onclick=()=>{active=true;document.querySelector('#start').remove();status.textContent='العالم ثلاثي الأبعاد يعمل • اسحب عصا التحكم للحركة'};
