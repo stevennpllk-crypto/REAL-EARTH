@@ -130,7 +130,7 @@ jobs:
           Y=$((HEIGHT * 60 / 100))
           echo "Tapping Start near button center at $X,$Y on ${WIDTH}x${HEIGHT}"
           timeout 20s adb shell input tap "$X" "$Y"
-          sleep 5
+          sleep 12
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
             echo "Start tap did not change the screen; retrying at the exact button center."
@@ -142,9 +142,9 @@ jobs:
             echo "ERROR: Start overlay is still visible after taps."
             exit 1
           fi
-          # Joystick is anchored at the bottom-left by #controls/#joy CSS.
-          echo 'Testing joystick movement at the visible bottom-left joystick...'
-          timeout 20s adb shell input swipe 66 1212 100 1212 1500
+          # Joystick is the large circular control at the bottom-right of the 720x1280 screen.
+          echo 'Testing joystick movement at the visible bottom-right joystick...'
+          timeout 20s adb shell input swipe 588 1095 632 1095 1800
           sleep 3
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           if cmp -s inspection/mahdia-life-android.png inspection/after-movement.png; then
