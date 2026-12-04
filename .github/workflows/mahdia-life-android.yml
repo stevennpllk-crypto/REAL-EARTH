@@ -24,6 +24,20 @@ jobs:
         with:
           packages: platform-tools
       - run: npm install
+      - name: Cache free Ara 3D character data
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ara3d
+          key: ara3d-data-v0.22.0
+      - name: Generate rigged Mahdia resident character (free, local CLI)
+        run: |
+          mkdir -p www/assets/characters
+          npx -y ara3d@0.22.0 export --params characters/mahdia-resident.json --detail medium --animations idle,walk,run,jump --out /tmp/ara3d-player
+          MODEL="$(find /tmp/ara3d-player -type f -name '*.glb' -print -quit)"
+          test -n "$MODEL"
+          cp "$MODEL" www/assets/characters/player.glb
+          test -s www/assets/characters/player.glb
+          ls -lh www/assets/characters/player.glb
       - name: Validate Three.js module JavaScript syntax
         run: |
           node -e "const fs=require('fs');const s=fs.readFileSync('www/index.html','utf8');const m=s.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/);if(!m)throw new Error('Three.js module script not found');fs.writeFileSync('/tmp/mahdia-life-module.mjs',m[1]);"
