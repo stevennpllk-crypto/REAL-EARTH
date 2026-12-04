@@ -36,6 +36,31 @@ for(let z=-45;z<=45;z+=18){streetLamp(2.85,z);colliders.push({x:2.85,z,halfW:.48
 for(let z=-48;z<48;z+=16){box(-8,.5,z,2.1,1,4,mat(0xb8b9b4));box(-8,1.2,z,1.8,.45,3.2,mat(0x26343b))}for(let z=-54;z<60;z+=8){box(-9,.055,z,4,.025,.16,mat(0xe7e2d5))}for(let i=0;i<7;i++){box(-9,.06,12+i*.62,.65,.03,.22,mat(0xf2ead6))}
  
 
+
+// MEDITERRANEAN STREET DETAIL: shopfront glazing, signs, shutters, stone surrounds and balcony flower boxes.
+const shopSignMats=[new THREE.MeshStandardMaterial({color:0x17445c,roughness:.58}),new THREE.MeshStandardMaterial({color:0x8c352b,roughness:.62}),new THREE.MeshStandardMaterial({color:0xc7a45b,roughness:.7})];
+const shutterMat=new THREE.MeshStandardMaterial({color:0x28536a,roughness:.72});
+const planterMat=new THREE.MeshStandardMaterial({color:0x9d553b,roughness:.88});
+const flowerMats=[new THREE.MeshStandardMaterial({color:0xd94e5d,roughness:.8}),new THREE.MeshStandardMaterial({color:0xf0c34e,roughness:.8}),new THREE.MeshStandardMaterial({color:0xeee0d1,roughness:.8})];
+for(let z=-49;z<52;z+=11){for(const x of [-17,-1]){
+ const front=z+3.72,idx=(Math.abs(Math.round(z/11))+(x<0?0:1))%3;
+ // Ground-floor glass shopfront and timber-like side frames.
+ const shopGlass=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.45),new THREE.MeshPhysicalMaterial({color:0x426879,metalness:.18,roughness:.22,transparent:true,opacity:.82,clearcoat:.8}));
+ shopGlass.position.set(x,1.05,front);scene.add(shopGlass);
+ for(const side of [-1,1])box(x+side*1.38,1.05,front,.12,1.65,.18,trimMat);
+ box(x,1.87,front,.3+2.55, .16,.2,shopSignMats[idx]);
+ // Subtle shop sign lettering generated as canvas texture.
+ const sign=document.createElement('canvas');sign.width=512;sign.height=128;const sc=sign.getContext('2d');sc.fillStyle=['#17445c','#8c352b','#c7a45b'][idx];sc.fillRect(0,0,512,128);sc.fillStyle='#fff4df';sc.font='bold 58px sans-serif';sc.textAlign='center';sc.textBaseline='middle';sc.fillText(['CAFÉ • MAHDIA','ARTISANAT','ÉPICERIE'][idx],256,66);const st=new THREE.CanvasTexture(sign);st.colorSpace=THREE.SRGBColorSpace;const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.45,.48),new THREE.MeshBasicMaterial({map:st}));signMesh.position.set(x,1.88,front+.115);scene.add(signMesh);
+ // Upper-floor blue shutters and decorative stone window surrounds.
+ for(const wx of [-1.5,1.5]){for(const side of [-1,1]){const shutter=new THREE.Mesh(new THREE.BoxGeometry(.16,.72,.08),shutterMat);shutter.position.set(x+wx+side*.39,3.48,front+.12);scene.add(shutter)}
+  box(x+wx,3.08,front+.16,1.02,.09,.14,trimMat);
+  const planter=new THREE.Mesh(new THREE.BoxGeometry(.9,.2,.3),planterMat);planter.position.set(x+wx,2.43,front+.78);scene.add(planter);
+  for(let f=0;f<3;f++){const bloom=new THREE.Mesh(new THREE.SphereGeometry(.09,7,6),flowerMats[(f+idx)%3]);bloom.position.set(x+wx+(f-1)*.25,2.62,front+.78);scene.add(bloom)}
+ }
+ // Roofline decorative tiles and rainwater downpipes.
+ for(const side of [-1,1]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,4.8,7),balconyMetal);pipe.position.set(x+side*2.38,2.55,front+.12);scene.add(pipe)}
+}}
+
 // ADVANCED PALM CANOPY: curved tapered fronds replace the primitive cone-like silhouette visually.
 const palmLeafMat=new THREE.MeshStandardMaterial({color:0x176b3d,roughness:.78,side:THREE.DoubleSide});
 const palmLeafBright=new THREE.MeshStandardMaterial({color:0x328b4c,roughness:.8,side:THREE.DoubleSide});
