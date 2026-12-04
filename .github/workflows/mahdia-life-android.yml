@@ -102,10 +102,6 @@ jobs:
         with:
           name: mahdia-life-debug-apk
           path: apk
-      - name: Set up Android SDK tools for inspection
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools emulator'
       - name: Restore Android emulator packages
         uses: actions/cache@v4
         with:
@@ -115,6 +111,10 @@ jobs:
             /usr/local/lib/android/sdk/platforms/android-34
             /usr/local/lib/android/sdk/platform-tools
           key: ubuntu-24.04-android34-emulator-v1
+      - name: Set up Android SDK tools for inspection
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools emulator'
       - name: Start emulator, launch gameplay and capture Android scene
         id: emulator
         continue-on-error: true
