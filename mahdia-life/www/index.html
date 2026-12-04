@@ -313,9 +313,9 @@ function canOccupy(x,z){if(x < -23 || x > 5.8 || z < -58 || z > 58)return false;
 function updateCamera(dt){
  // Bring the default third-person view closer so the resident's face, clothing and gait are readable on phone screens.
  if(driving){
-  const offset=new THREE.Vector3(0,4.25,7.8).applyAxisAngle(new THREE.Vector3(0,1,0),car.rotation.y);
-  const target=new THREE.Vector3(car.position.x+offset.x,car.position.y+offset.y,car.position.z+offset.z);
-  camera.position.lerp(target,1-Math.exp(-6.5*dt));camera.lookAt(car.position.x,1.05,car.position.z-1.1);return;
+  const offset=new THREE.Vector3(0,4.25,7.8).applyAxisAngle(new THREE.Vector3(0,1,0),vehicle.rotation.y);
+  const target=new THREE.Vector3(vehicle.position.x+offset.x,vehicle.position.y+offset.y,vehicle.position.z+offset.z);
+  camera.position.lerp(target,1-Math.exp(-6.5*dt));camera.lookAt(vehicle.position.x,1.05,vehicle.position.z-1.1);return;
  }
  const offsets=[[0,3.15,5.9],[0,5.7,9.2],[3.8,3.0,6.2]];
  const o=offsets[camMode];
@@ -325,12 +325,12 @@ function updateCamera(dt){
 }
 let lastFlagUpdate=0;function frame(t){requestAnimationFrame(frame);window.__MAHDIA_LIFE__.frames++;if(active){const dt=Math.min(clock.getDelta(),.05),speed=(running?.105:.055)*dt*60;
  if(driving){
-  if(Math.abs(moveY)>.025)car.rotation.y+=moveX*.022*dt*60*Math.sign(moveY);
-  const nextX=car.position.x+Math.sin(car.rotation.y)*moveY*.19*dt*60;
-  const nextZ=car.position.z-Math.cos(car.rotation.y)*moveY*.19*dt*60;
-  if(canOccupy(nextX,nextZ)){car.position.x=nextX;car.position.z=nextZ;}
-  car.children.forEach(w=>{if(w.userData.spin)w.rotation.x+=moveY*.16*dt*60;});
-  player.position.copy(car.position);player.visible=false;
+  if(Math.abs(moveY)>.025)vehicle.rotation.y+=moveX*.022*dt*60*Math.sign(moveY);
+  const nextX=vehicle.position.x+Math.sin(vehicle.rotation.y)*moveY*.19*dt*60;
+  const nextZ=vehicle.position.z-Math.cos(vehicle.rotation.y)*moveY*.19*dt*60;
+  if(canOccupy(nextX,nextZ)){vehicle.position.x=nextX;vehicle.position.z=nextZ;}
+  vehicle.children.forEach(w=>{if(w.userData.spin)w.rotation.x+=moveY*.16*dt*60;});
+  player.position.copy(vehicle.position);player.visible=false;
  }else{
   const nextX=player.position.x+moveX*speed,nextZ=player.position.z-moveY*speed;
   if(canOccupy(nextX,player.position.z))player.position.x=nextX;
@@ -360,11 +360,11 @@ document.querySelector('#captureScene').onclick=()=>{
 document.querySelector('#jump').onclick=()=>{if(player.position.y===0)jumpV=.22};
 document.querySelector('#interact').onclick=()=>{
  if(driving){
-  driving=false;player.visible=true;player.position.set(car.position.x+2.35,0,car.position.z);
-  if(!canOccupy(player.position.x,player.position.z))player.position.set(car.position.x,0,car.position.z+2.5);
+  driving=false;player.visible=true;player.position.set(vehicle.position.x+2.35,0,vehicle.position.z);
+  if(!canOccupy(player.position.x,player.position.z))player.position.set(vehicle.position.x,0,vehicle.position.z+2.5);
   document.querySelector('#interact').textContent='تفاعل / سيارة';task.innerHTML='تركت السيارة. يمكنك مواصلة الاستكشاف.';return;
  }
- if(player.position.distanceTo(car.position)<5.2){
+ if(player.position.distanceTo(vehicle.position)<5.2){
   driving=true;player.visible=false;document.querySelector('#interact').textContent='الخروج من السيارة';
   task.innerHTML='أنت تقود الآن. حرّك العصا للأمام والخلف وللتوجيه.';return;
  }
