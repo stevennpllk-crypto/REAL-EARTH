@@ -142,9 +142,9 @@ jobs:
             echo "ERROR: Start overlay is still visible after taps."
             exit 1
           fi
-          # Joystick is rendered in the upper-left corner of the 720x1280 screen.
-          echo 'Testing joystick movement at the visible joystick...'
-          timeout 20s adb shell input swipe 90 136 130 136 1500
+          # Joystick is anchored at the bottom-left by #controls/#joy CSS.
+          echo 'Testing joystick movement at the visible bottom-left joystick...'
+          timeout 20s adb shell input swipe 66 1212 100 1212 1500
           sleep 3
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           if cmp -s inspection/mahdia-life-android.png inspection/after-movement.png; then
