@@ -1,0 +1,43 @@
+name: Capture MAHDIA LIFE Android scene
+on:
+  workflow_dispatch:
+  push:
+    branches: [mahdia-life-alpha]
+    paths:
+      - '.github/workflows/mahdia-life-visual-inspection.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the verified APK build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47353273243 --repo stevennpllk-crypto/REAL-EARTH --name mahdia-life-debug-apk --dir apk
+          test -s apk/app-debug.apk
+      - name: Boot Android emulator and capture the game
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb install apk/app-debug.apk
+            adb shell monkey -p com.jassim.mahdialife 1
+            sleep 55
+            mkdir -p inspection
+            adb exec-out screencap -p > inspection/mahdia-life-android.png
+            test -s inspection/mahdia-life-android.png
+      - name: Upload the captured scene
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahdia-life-android-scene
+          path: inspection/mahdia-life-android.png
+          if-no-files-found: error
+          retention-days: 7
