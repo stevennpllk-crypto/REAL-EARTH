@@ -34,7 +34,97 @@ const colliders=[];
 for(let z=-52;z<54;z+=11){for(let side of [-1,1]){const x=side===-1?-17: -1;const h=5+((Math.abs(z*7)%4));const w=4.8;colliders.push({x,z,halfW:w/2+.72,halfD:3.5+.72});box(x,h/2,z,w,h,7,side===-1?white:blue);box(x,h+.12,z,w+.15,.25,7.15,mat(0xb58d69));for(let yy=1.5;yy<h-1;yy+=1.65)for(let xx=-1.5;xx<=1.5;xx+=1.5){box(x+xx,yy,z+3.56,.72,.9,.08,windowMat);box(x+xx,yy-.52,z+3.88,.98,.1,.62,mat(0xc8bba5));box(x+xx,yy-.2,z+4.14,.86,.07,.07,mat(0x536f78));for(let rail=-1;rail<=1;rail++){box(x+xx+rail*.4,yy-.36,z+4.14,.045,.34,.045,mat(0x536f78));}}box(x-2.12,.82,z+3.66,.42,1.64,.13,mat(0x8a725b));box(x-2.12,.82,z+3.74,.32,1.48,.05,mat(0x5e7778));box(x-1.98,.82,z+3.79,.045,.045,.035,gold);}}
 for(let z=-45;z<=45;z+=18){streetLamp(2.85,z);colliders.push({x:2.85,z,halfW:.48,halfD:.48})}
 for(let z=-48;z<48;z+=16){box(-8,.5,z,2.1,1,4,mat(0xb8b9b4));box(-8,1.2,z,1.8,.45,3.2,mat(0x26343b))}for(let z=-54;z<60;z+=8){box(-9,.055,z,4,.025,.16,mat(0xe7e2d5))}for(let i=0;i<7;i++){box(-9,.06,12+i*.62,.65,.03,.22,mat(0xf2ead6))}
- // distant fort-like landmark and coastal beacon
+ 
+// REFERENCE-QUALITY PASS: coastal promenade, Mediterranean facades, parked cars and Tunisian flag
+// Procedural pavement texture: generated locally, no external image dependency.
+function proceduralTexture(base, flecks, count=1800){
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const cx=cv.getContext('2d');cx.fillStyle=base;cx.fillRect(0,0,512,512);
+ for(let i=0;i<count;i++){cx.globalAlpha=.08+Math.random()*.18;cx.fillStyle=flecks[i%flecks.length];const s=1+Math.random()*5;cx.fillRect(Math.random()*512,Math.random()*512,s,s*.7)}cx.globalAlpha=1;
+ const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=renderer.capabilities.getMaxAnisotropy();return tx;
+}
+const stoneTex=proceduralTexture('#c9bda8',['#fff4dc','#766b5c','#e8dfcf'],2400);
+const asphaltTex=proceduralTexture('#343b3e',['#11191c','#778084','#b5b5a8'],1900);
+const stonePbr=new THREE.MeshStandardMaterial({map:stoneTex,color:0xffffff,roughness:.94});
+const asphaltPbr=new THREE.MeshStandardMaterial({map:asphaltTex,color:0xffffff,roughness:.98});
+const promenadeOverlay=new THREE.Mesh(new THREE.PlaneGeometry(13,130),stonePbr);promenadeOverlay.rotation.x=-Math.PI/2;promenadeOverlay.position.set(0,.047,0);scene.add(promenadeOverlay);
+const roadOverlay=new THREE.Mesh(new THREE.PlaneGeometry(8,130),asphaltPbr);roadOverlay.rotation.x=-Math.PI/2;roadOverlay.position.set(-9,.052,0);scene.add(roadOverlay);
+// Dense but lightweight Mediterranean facade details.
+const trimMat=mat(0xf4ead8),balconyMetal=new THREE.MeshStandardMaterial({color:0x263b48,metalness:.62,roughness:.42}),awningMats=[mat(0x1e5572),mat(0xb74b39),mat(0xe7dfc8)];
+for(let z=-49;z<52;z+=11){for(const x of [-17,-1]){
+ const front=z+3.62;
+ // cornice and horizontal plaster bands
+ box(x,4.15,front,4.9,.13,.16,trimMat);
+ box(x,2.9,front,4.9,.075,.13,trimMat);
+ // projecting balconies with rails
+ for(const wx of [-1.5,1.5]){
+  const balcony=box(x+wx,2.55,front+.48,1.42,.12,.92,mat(0xc7b69d));
+  box(x+wx,2.93,front+.88,1.4,.055,.055,balconyMetal);
+  for(let k=-3;k<=3;k++){box(x+wx+k*.19,2.76,front+.88,.035,.34,.035,balconyMetal)}
+  box(x+wx,2.77,front+.88,1.42,.045,.045,balconyMetal);
+  box(x+wx,3.45,front+.12,.95,.08,.08,trimMat);
+ }
+ // striped shop awnings at street level
+ const aw=new THREE.Mesh(new THREE.BoxGeometry(1.25,.13,.72),awningMats[(Math.abs(z/11)+ (x<0?0:1))%3|0]);aw.position.set(x,2.18,front+.36);scene.add(aw);
+ // wall-mounted air conditioning units
+ for(const ax of [-2.0,2.0]){box(x+ax,1.65,front+.12,.48,.34,.25,mat(0xe4e6e2));box(x+ax,1.65,front+.255,.3,.19,.025,mat(0x7d8c8e))}
+ // roof parapet and small rooftop details
+ box(x,5.1,z,5.05,.42,7.18,trimMat);
+ for(let p=-1;p<=1;p++){box(x+p*1.35,5.52,z+1,.12,.55,.12,mat(0xc1b49e))}
+}}
+// Parked detailed sedans on the avenue. Reused geometry/materials keep the scene manageable.
+const carPaint=new THREE.MeshStandardMaterial({color:0x101b25,metalness:.82,roughness:.24});
+const carGlass=new THREE.MeshPhysicalMaterial({color:0x172c3b,metalness:.28,roughness:.12,transparent:true,opacity:.9});
+const tireMat=new THREE.MeshStandardMaterial({color:0x101214,roughness:.96});
+const rimMat=new THREE.MeshStandardMaterial({color:0xaeb8bf,metalness:.9,roughness:.22});
+const lampMat=new THREE.MeshStandardMaterial({color:0xfff2d2,emissive:0xffd58a,emissiveIntensity:.7});
+function makeSedan(x,z,color=0x101b25){
+ const g=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color,metalness:.78,roughness:.22});
+ function part(geo,ma,px,py,pz){const m=new THREE.Mesh(geo,ma);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+ part(new THREE.BoxGeometry(2.05,.58,4.35),paint,0,.72,0);
+ part(new THREE.BoxGeometry(1.84,.18,4.12),mat(0x202b34),0,1.02,0);
+ part(new THREE.BoxGeometry(1.7,.66,2.05),paint,0,1.32,-.12);
+ part(new THREE.BoxGeometry(1.62,.54,1.86),carGlass,0,1.34,-.12);
+ part(new THREE.BoxGeometry(1.64,.08,.08),rimMat,0,1.68,-1.13);
+ part(new THREE.BoxGeometry(1.72,.1,.08),rimMat,0,1.68,.91);
+ part(new THREE.BoxGeometry(1.35,.22,.06),mat(0x151a1d),0,.7,-2.19);
+ part(new THREE.BoxGeometry(1.42,.18,.06),mat(0x151a1d),0,.7,2.19);
+ for(const side of [-1,1])for(const zz of [-1.45,1.45]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,20),tireMat);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.04,.48,zz);wheel.castShadow=true;g.add(wheel);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.215,16),rimMat);rim.rotation.z=Math.PI/2;rim.position.copy(wheel.position);g.add(rim);
+  part(new THREE.BoxGeometry(.08,.18,.55),mat(0x27333b),side*1.02,1.16,zz);
+ }
+ for(const zz of [-2.17,2.17])for(const side of [-.67,.67])part(new THREE.BoxGeometry(.38,.16,.07),zz<0?lampMat:mat(0xb52224),side,.83,zz);
+ part(new THREE.BoxGeometry(.6,.16,.04),mat(0x12191e),0,.83,-2.205);
+ // mirrors, door handles and chrome grille
+ for(const side of [-1,1]){part(new THREE.BoxGeometry(.2,.13,.22),paint,side*1.02,1.42,-.72);for(const zz of [-.55,.55])part(new THREE.BoxGeometry(.12,.045,.23),rimMat,side*1.035,1.08,zz)}
+ part(new THREE.BoxGeometry(.82,.22,.045),rimMat,0,.83,-2.22);
+ g.position.set(x,0,z);scene.add(g);return g;
+}
+makeSedan(-9,-28,0x101a25);makeSedan(-9,-7,0x252a30);makeSedan(-9,24,0xb6a52e);
+// Tunisian flag and a row of flagpoles along the waterfront.
+const flagCanvas=document.createElement('canvas');flagCanvas.width=256;flagCanvas.height=160;const fc=flagCanvas.getContext('2d');fc.fillStyle='#e21b2d';fc.fillRect(0,0,256,160);fc.fillStyle='#fff';fc.beginPath();fc.arc(128,80,43,0,Math.PI*2);fc.fill();fc.fillStyle='#e21b2d';fc.beginPath();fc.arc(139,80,31,0,Math.PI*2);fc.fill();fc.fillStyle='#e21b2d';fc.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?12:25;fc.lineTo(128+Math.cos(a)*r,80+Math.sin(a)*r)}fc.closePath();fc.fill();const flagTex=new THREE.CanvasTexture(flagCanvas);flagTex.colorSpace=THREE.SRGBColorSpace;
+function addFlag(x,z){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,5.2,10),balconyMetal);pole.position.set(x,2.6,z);scene.add(pole);const geo=new THREE.PlaneGeometry(1.9,1.18,16,8);const fm=new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:.65});const cloth=new THREE.Mesh(geo,fm);cloth.position.set(x+1.02,4.35,z);scene.add(cloth);return cloth}
+const tunisianFlag=addFlag(-2.3,-13);
+// More promenade visitors, spaced out to create a lively boulevard.
+addPedestrian(-4.2,-45,3);addPedestrian(-2.1,-18,4);addPedestrian(-4.4,20,5);addPedestrian(-1.8,48,6);
+// Coastal parapet with repeating stone posts, caps and warm metal rails.
+for(let z=-58;z<60;z+=2.4){box(6.5,.72,z,.22,1.1,.22,trimMat);box(6.5,1.3,z,.42,.13,.42,mat(0xe5d8c2))}
+box(6.5,1.12,0,.12,.09,130,balconyMetal);
+// Fortress silhouette: layered stone walls, corner towers, battlements and slit windows.
+const fortStone=mat(0xb8a78c),fortLight=mat(0xd0bea0),fortShadow=mat(0x625b4d);
+box(21,3.1,-35,9,6.2,10,fortStone);box(21,6.35,-35,9.6,.35,10.6,fortLight);
+for(const tx of [17,25])for(const tz of [-39,-31]){
+ const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.38,8.5,12),fortLight);tower.position.set(tx,4.25,tz);tower.castShadow=true;tower.receiveShadow=true;scene.add(tower);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.3,.45,12),fortStone);cap.position.set(tx,8.55,tz);scene.add(cap);
+ for(let k=0;k<8;k++){const a=k*Math.PI/4;box(tx+Math.cos(a)*1.1,8.92,tz+Math.sin(a)*1.1,.32,.55,.32,fortLight)}
+ for(let yy=2.2;yy<6.8;yy+=1.8){const slit=box(tx,yy,tz+1.24,.18,.78,.06,fortShadow)}
+}
+for(let x=17.8;x<24.5;x+=1.1){box(x,6.85,-40,.38,.72,.42,fortLight);box(x,6.85,-30,.38,.72,.42,fortLight)}
+// Soft cloud banks improve the distant skyline without expensive post-processing.
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.72});
+for(let i=0;i<13;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1.15+(j%2)*.35,10,8),cloudMat);puff.position.set(j*.95,(j%2)*.25,0);cloud.add(puff)}cloud.position.set(-45+i*8,23+(i%3)*2,-75-(i%4)*8);scene.add(cloud)}
+
+// distant fort-like landmark and coastal beacon
 box(21,3,-35,8,6,9,mat(0xc5b28f));box(21,6.2,-35,9,.5,10,mat(0x9c8768));box(24,8,-35,2,4,2,mat(0xd5c6a8));
 const marker=new THREE.Mesh(new THREE.TorusGeometry(.9,.12,8,24),gold);marker.position.set(0,1.8,-22);scene.add(marker);const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2,8),gold);beacon.position.set(0,1,-22);scene.add(beacon);
 // Third-person avatar built from simple articulated primitives
