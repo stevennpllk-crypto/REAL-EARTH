@@ -74,9 +74,9 @@ jobs:
           fi
           sdkmanager --install emulator platform-tools 'platforms;android-34' 'system-images;android-34;google_apis;x86_64' > /dev/null
           echo no | avdmanager create avd --force -n mahdia-ci --package 'system-images;android-34;google_apis;x86_64' --device 'pixel_2'
-          printf 'hw.cpu.ncore=2\n' >> "$HOME/.android/avd/mahdia-ci.avd/config.ini"
+          printf 'hw.cpu.ncore=4\nhw.lcd.width=720\nhw.lcd.height=1280\nhw.lcd.density=320\n' >> "$HOME/.android/avd/mahdia-ci.avd/config.ini"
           export ANDROID_I_WANT_MY_TCG=yes
-          "$ANDROID_HOME/emulator/emulator" -port 5554 -avd mahdia-ci -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048 -accel off > inspection/emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -port 5554 -avd mahdia-ci -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072 -accel auto > inspection/emulator.log 2>&1 &
           EMULATOR_PID=$!
           adb start-server
           BOOTED=0
@@ -107,12 +107,12 @@ jobs:
           echo "Android emulator boot completed."
           adb logcat -c
           echo 'Installing APK on the booted emulator...'
-          timeout 90s adb install apk/app-debug.apk
+          timeout 150s adb install apk/app-debug.apk
           echo 'Opening MAHDIA LIFE...'
-          timeout 30s adb shell monkey -p com.jassim.mahdialife 1
-          sleep 18
+          timeout 60s adb shell monkey -p com.jassim.mahdialife 1
+          sleep 12
           echo 'Capturing the initial screen...'
-          timeout 30s adb exec-out screencap -p > inspection/before-start.png
+          timeout 90s adb exec-out screencap -p > inspection/before-start.png
           SIZE=$(adb shell wm size | awk -F '[:x ]+' '/Physical size/ {print $3, $4}')
           WIDTH=$(echo "$SIZE" | awk '{print $1}')
           HEIGHT=$(echo "$SIZE" | awk '{print $2}')
@@ -123,7 +123,7 @@ jobs:
           timeout 20s adb shell input tap "$X" "$Y"
           sleep 22
           echo 'Capturing the screen after Start...'
-          timeout 30s adb exec-out screencap -p > inspection/mahdia-life-android.png
+          timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           adb logcat -d -v time > inspection/android-logcat.txt
           test -s inspection/mahdia-life-android.png
           file inspection/mahdia-life-android.png
