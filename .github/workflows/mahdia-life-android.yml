@@ -177,9 +177,12 @@ jobs:
             echo "ERROR: Start overlay is still visible after taps."
             exit 1
           fi
-          # Joystick is the large circular control at the bottom-right of the 720x1280 screen.
-          echo 'Testing joystick movement at the visible bottom-right joystick...'
-          timeout 20s adb shell input swipe 588 1095 632 1095 1800
+          # The joystick is bottom-left: CSS left=12px, width=108px, bottom=14px.
+          # Start at its center and drag right while remaining inside the circular pad.
+          JOY_X=66
+          JOY_Y=$((HEIGHT - 68))
+          echo "Testing the bottom-left joystick from ${JOY_X},${JOY_Y} to $((JOY_X + 38)),${JOY_Y}..."
+          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$((JOY_X + 38))" "$JOY_Y" 2500
           sleep 8
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
