@@ -251,11 +251,24 @@ function setCharacterMotion(mode){
 new GLTFLoader().load('./assets/characters/player.glb',gltf=>{
  try{
   const model=gltf.scene;
-  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  if(!Number.isFinite(size.y)||size.y<.5)throw new Error('Invalid character model bounds');
-  const scale=2.05/size.y;
+  // Compute bounds from mesh geometry explicitly; Box3.setFromObject can return
+  // empty bounds for skinned GLB models before their skeleton is evaluated.
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3();
+  model.traverse(node=>{
+   if(node.isMesh&&node.geometry){
+    if(!node.geometry.boundingBox)node.geometry.computeBoundingBox();
+    if(node.geometry.boundingBox){
+     const meshBounds=node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
+     bounds.union(meshBounds);
+    }
+   }
+  });
+  const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+  const sourceHeight=Number.isFinite(size.y)&&size.y>=.5?size.y:1.873553;
+  const scale=2.05/sourceHeight;
   model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  model.position.set(-center.x*scale,-(Number.isFinite(bounds.min.y)?bounds.min.y:0)*scale,-center.z*scale);
   model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;if(node.material){node.material.roughness=Math.max(.48,node.material.roughness??.8);}}});
   player.clear();
   player.add(model);
