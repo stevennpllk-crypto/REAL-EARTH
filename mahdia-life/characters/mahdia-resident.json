@@ -5,6 +5,52 @@
   "preset": "The Adventurer",
   "params": {
     "name": "Mahdia Resident",
-    "ageYears": 25
+    "seed": 20261204,
+    "gender": 1,
+    "ageYears": 25,
+    "muscle": 0.52,
+    "weight": 0.48,
+    "height": 0.54,
+    "proportions": 0.5,
+    "african": 0.52,
+    "asian": 0.02,
+    "caucasian": 0.46,
+    "eyes": "darkbrown",
+    "hair": "short03",
+    "hairColor": "#211812",
+    "facialHair": "short_beard",
+    "beardColor": "#241B16",
+    "outfit": "none",
+    "top": "camp_shirt",
+    "bottom": "cargo_pants",
+    "shoes": "sneakers",
+    "hat": "none",
+    "accessories": [
+      "watch"
+    ],
+    "garmentStyles": {
+      "camp_shirt": {
+        "pattern": "solid",
+        "color": "#27445B",
+        "color2": "#D6C7A8"
+      },
+      "cargo_pants": {
+        "pattern": "solid",
+        "color": "#343A3E",
+        "color2": "#77756A"
+      },
+      "sneakers": {
+        "color": "#E8E5DB",
+        "color2": "#202A31"
+      }
+    },
+    "detail": "medium",
+    "rig": "game",
+    "restPose": "T",
+    "faceBones": true,
+    "animations": true,
+    "faceShapes": true,
+    "speechShapes": true,
+    "expression": "neutral"
   }
 }
