@@ -17,12 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 22}
+        with:
+          node-version: 22
+          cache: npm
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "21"}
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
       - run: npm install
       - name: Bundle Three.js modules for offline Android WebView
         run: |
@@ -46,13 +49,22 @@ jobs:
         with:
           path: ~/.cache/ara3d
           key: ara3d-data-v0.22.0
+      - name: Restore generated rigged character
+        uses: actions/cache@v4
+        with:
+          path: mahdia-life/www/assets/characters/player.glb
+          key: ${{ runner.os }}-ara3d-player-v0.22.0-high-${{ hashFiles('mahdia-life/characters/mahdia-resident.json') }}
       - name: Generate rigged Mahdia resident character (free, local CLI)
         run: |
           mkdir -p www/assets/characters
-          npx -y ara3d@0.22.0 export --params characters/mahdia-resident.json --detail high --animations idle,walk,run,jump --out /tmp/ara3d-player
-          MODEL="$(find /tmp/ara3d-player -type f -name '*.glb' -print -quit)"
-          test -n "$MODEL"
-          cp "$MODEL" www/assets/characters/player.glb
+          if [ ! -s www/assets/characters/player.glb ]; then
+            npx -y ara3d@0.22.0 export --params characters/mahdia-resident.json --detail high --animations idle,walk,run,jump --out /tmp/ara3d-player
+            MODEL="$(find /tmp/ara3d-player -type f -name '*.glb' -print -quit)"
+            test -n "$MODEL"
+            cp "$MODEL" www/assets/characters/player.glb
+          else
+            echo "Reusing cached rigged character; generation skipped."
+          fi
           test -s www/assets/characters/player.glb
           ls -lh www/assets/characters/player.glb
       - name: Validate Three.js module JavaScript syntax
@@ -90,6 +102,15 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools emulator'
+      - name: Restore Android emulator packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/emulator
+            /usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
+            /usr/local/lib/android/sdk/platforms/android-34
+            /usr/local/lib/android/sdk/platform-tools
+          key: ubuntu-24.04-android34-emulator-v1
       - name: Start emulator, launch gameplay and capture Android scene
         id: emulator
         continue-on-error: true
