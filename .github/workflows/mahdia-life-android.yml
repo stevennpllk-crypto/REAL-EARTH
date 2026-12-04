@@ -53,6 +53,8 @@ jobs:
         with:
           name: mahdia-life-debug-apk
           path: apk
+      - name: Set up Android SDK tools for inspection
+        uses: android-actions/setup-android@v3
       - name: Start Android emulator with TCG and recover ADB offline state
         id: emulator
         continue-on-error: true
@@ -93,7 +95,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
           echo "Android emulator boot completed."
       - name: Launch gameplay and capture Android scene
-        if: steps.emulator.outcome == 'success'
+        if: steps.emulator.conclusion == 'success'
         run: |
           set -euo pipefail
           adb logcat -c
@@ -134,7 +136,7 @@ jobs:
       - name: Mark inspection failed if emulator could not boot
         if: always()
         run: |
-          if [ "${{ steps.emulator.outcome }}" != "success" ]; then
+          if [ "${{ steps.emulator.conclusion }}" != "success" ]; then
             echo "Android emulator boot failed; inspect inspection/emulator.log in the uploaded artifact."
             exit 1
           fi
