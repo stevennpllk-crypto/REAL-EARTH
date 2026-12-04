@@ -75,6 +75,15 @@ jobs:
           sdkmanager --install emulator platform-tools 'platforms;android-34' 'system-images;android-34;google_apis;x86_64' > /dev/null
           echo no | avdmanager create avd --force -n mahdia-ci --package 'system-images;android-34;google_apis;x86_64' --device 'pixel_2'
           printf 'hw.cpu.ncore=4\nhw.lcd.width=720\nhw.lcd.height=1280\nhw.lcd.density=320\n' >> "$HOME/.android/avd/mahdia-ci.avd/config.ini"
+          # GitHub-hosted runners may expose /dev/kvm without granting the runner user access.
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+            ls -l /dev/kvm
+            test -r /dev/kvm && test -w /dev/kvm
+          else
+            echo "KVM device /dev/kvm is unavailable on this runner."
+            exit 1
+          fi
           export ANDROID_I_WANT_MY_TCG=yes
           "$ANDROID_HOME/emulator/emulator" -port 5554 -avd mahdia-ci -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072 -accel auto > inspection/emulator.log 2>&1 &
           EMULATOR_PID=$!
