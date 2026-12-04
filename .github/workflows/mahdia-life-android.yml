@@ -177,11 +177,12 @@ jobs:
             echo "ERROR: Start overlay is still visible after taps."
             exit 1
           fi
-          # The joystick is bottom-left: CSS left=12px, width=108px, bottom=14px.
-          # Start at its center and drag right while remaining inside the circular pad.
-          JOY_X=66
-          JOY_Y=$((HEIGHT - 68))
-          echo "Testing the bottom-left joystick from ${JOY_X},${JOY_Y} to $((JOY_X + 38)),${JOY_Y}..."
+          # The RTL layout places the joystick at the bottom-right.
+          # Emulator screenshots are physical pixels; CSS coordinates are scaled by density 2.
+          # Its 108px CSS pad is 216 physical pixels wide, with a 24px right inset.
+          JOY_X=$((WIDTH - 132))
+          JOY_Y=$((HEIGHT - 185))
+          echo "Testing the bottom-right joystick from ${JOY_X},${JOY_Y} to $((JOY_X + 38)),${JOY_Y)..."
           timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$((JOY_X + 38))" "$JOY_Y" 2500
           sleep 8
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
