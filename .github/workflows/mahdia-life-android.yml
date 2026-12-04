@@ -38,6 +38,8 @@ jobs:
           path: mahdia-life/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   inspect:
+    # Bound emulator inspection so a blocked adb command cannot occupy a runner indefinitely.
+    timeout-minutes: 25
     # Pin to the stable 24.04 hosted image; ubuntu-latest currently resolves to 26.04.
     runs-on: ubuntu-24.04
     needs: build
@@ -98,13 +100,17 @@ jobs:
           echo "Android emulator boot completed."
       - name: Launch gameplay and capture Android scene
         if: steps.emulator.conclusion == 'success'
+        timeout-minutes: 5
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           adb logcat -c
-          adb install apk/app-debug.apk
-          adb shell monkey -p com.jassim.mahdialife 1
+          echo 'Installing APK on the booted emulator...'
+          timeout 90s adb install apk/app-debug.apk
+          echo 'Opening MAHDIA LIFE...'
+          timeout 30s adb shell monkey -p com.jassim.mahdialife 1
           sleep 18
-          adb exec-out screencap -p > inspection/before-start.png
+          echo 'Capturing the initial screen...'
+          timeout 30s adb exec-out screencap -p > inspection/before-start.png
           SIZE=$(adb shell wm size | awk -F '[:x ]+' '/Physical size/ {print $3, $4}')
           WIDTH=$(echo "$SIZE" | awk '{print $1}')
           HEIGHT=$(echo "$SIZE" | awk '{print $2}')
@@ -112,9 +118,10 @@ jobs:
           X=$((WIDTH / 2))
           Y=$((HEIGHT * 62 / 100))
           echo "Tapping Start at $X,$Y on ${WIDTH}x${HEIGHT}"
-          adb shell input tap "$X" "$Y"
+          timeout 20s adb shell input tap "$X" "$Y"
           sleep 22
-          adb exec-out screencap -p > inspection/mahdia-life-android.png
+          echo 'Capturing the screen after Start...'
+          timeout 30s adb exec-out screencap -p > inspection/mahdia-life-android.png
           adb logcat -d -v time > inspection/android-logcat.txt
           test -s inspection/mahdia-life-android.png
           file inspection/mahdia-life-android.png
