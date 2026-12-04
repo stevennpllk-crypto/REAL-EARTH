@@ -29,6 +29,9 @@ jobs:
           mkdir -p www/vendor
           cp node_modules/three/build/three.module.js www/vendor/three.module.js
           cp node_modules/three/examples/jsm/loaders/GLTFLoader.js www/vendor/GLTFLoader.js
+          mkdir -p www/utils
+          cp node_modules/three/examples/jsm/utils/BufferGeometryUtils.js www/utils/BufferGeometryUtils.js
+          test -s www/utils/BufferGeometryUtils.js
           sed -i "s/from 'three'/from '.\/three.module.js'/g" www/vendor/GLTFLoader.js
           test -s www/vendor/three.module.js
           test -s www/vendor/GLTFLoader.js
