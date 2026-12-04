@@ -181,9 +181,10 @@ jobs:
           # Emulator screenshots are physical pixels; CSS coordinates are scaled by density 2.
           # Its 108px CSS pad is 216 physical pixels wide, with a 24px right inset.
           JOY_X=$((WIDTH - 132))
-          JOY_Y=$((HEIGHT - 185))
-          echo "Testing the bottom-right joystick from ${JOY_X},${JOY_Y} to $((JOY_X + 38)),${JOY_Y)..."
-          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$((JOY_X + 38))" "$JOY_Y" 2500
+          JOY_Y=$((HEIGHT - 136))
+          JOY_END_X=$((JOY_X + 38))
+          echo "Testing the bottom-right joystick from ${JOY_X},${JOY_Y} to ${JOY_END_X},${JOY_Y}..."
+          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 2500
           sleep 8
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
