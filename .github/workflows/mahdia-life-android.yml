@@ -49,7 +49,7 @@ jobs:
       - name: Generate rigged Mahdia resident character (free, local CLI)
         run: |
           mkdir -p www/assets/characters
-          npx -y ara3d@0.22.0 export --params characters/mahdia-resident.json --detail medium --animations idle,walk,run,jump --out /tmp/ara3d-player
+          npx -y ara3d@0.22.0 export --params characters/mahdia-resident.json --detail high --animations idle,walk,run,jump --out /tmp/ara3d-player
           MODEL="$(find /tmp/ara3d-player -type f -name '*.glb' -print -quit)"
           test -n "$MODEL"
           cp "$MODEL" www/assets/characters/player.glb
