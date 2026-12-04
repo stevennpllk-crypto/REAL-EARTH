@@ -1,5 +1,9 @@
 name: Capture MAHDIA LIFE from Appetize
 on:
+  push:
+    branches: [mahdia-life-alpha]
+    paths:
+      - 'scripts/trigger-appetize-capture.txt'
   workflow_dispatch:
     inputs:
       confirm_session:
@@ -12,7 +16,7 @@ permissions:
   contents: read
 jobs:
   capture:
-    if: ${{ inputs.confirm_session == 'I authorize one session' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm_session == 'I authorize one session' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
