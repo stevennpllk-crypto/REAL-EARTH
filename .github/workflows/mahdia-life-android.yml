@@ -188,6 +188,11 @@ jobs:
             exit 1
           fi
           adb logcat -d -v time > inspection/android-logcat.txt
+          if ! grep -q 'MAHDIA_CHARACTER_LOADED' inspection/android-logcat.txt; then
+            echo "ERROR: The generated rigged GLB character did not confirm successful loading."
+            grep -E 'Character setup failed|Character GLB load failed|MAHDIA_CHARACTER' inspection/android-logcat.txt || true
+            exit 1
+          fi
           test -s inspection/mahdia-life-android.png
           file inspection/mahdia-life-android.png
           sha256sum inspection/mahdia-life-android.png
