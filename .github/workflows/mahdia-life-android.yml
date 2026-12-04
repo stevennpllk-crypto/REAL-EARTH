@@ -197,7 +197,7 @@ jobs:
             exit 1
           fi
           MOVE_COUNT=$(grep -c 'MAHDIA_MOVE' inspection/android-logcat.txt || true)
-          MOVE_POSITIONS=$(grep 'MAHDIA_MOVE' inspection/android-logcat.txt | sed -E 's/.*MAHDIA_MOVE ([^ ]+ [^ ]+).*/\\1/' | sort -u | wc -l)
+          MOVE_POSITIONS=$(grep -oE 'MAHDIA_MOVE [-0-9.]+ [-0-9.]+' inspection/android-logcat.txt | awk '{print $2, $3}' | sort -u | wc -l)
           if [ "$MOVE_COUNT" -lt 2 ] || [ "$MOVE_POSITIONS" -lt 2 ]; then
             echo "ERROR: Joystick swipe did not produce verified player movement."
             grep 'MAHDIA_MOVE' inspection/android-logcat.txt || true
