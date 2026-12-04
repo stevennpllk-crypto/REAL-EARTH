@@ -41,6 +41,9 @@ jobs:
     # Pin to the stable 24.04 hosted image; ubuntu-latest currently resolves to 26.04.
     runs-on: ubuntu-24.04
     needs: build
+    env:
+      # GitHub-hosted Linux runners may not expose KVM; explicitly permit QEMU TCG.
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Prepare inspection output
         run: |
@@ -59,6 +62,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
           disable-animations: true
+          emulator-boot-timeout: 900
           script: |
             set -euo pipefail
             mkdir -p inspection
