@@ -150,8 +150,11 @@ jobs:
           timeout 150s adb install apk/app-debug.apk
           echo 'Opening MAHDIA LIFE...'
           timeout 60s adb shell monkey -p com.jassim.mahdialife 1
-          sleep 12
-          echo 'Capturing the initial screen...'
+          # Wait for the WebView, Three.js scene and start overlay to finish loading.
+          # The previous 12-second delay captured a blank WebView on slower TCG runners,
+          # causing the subsequent tap to land before the Start button existed.
+          sleep 25
+          echo 'Capturing the loaded start screen...'
           timeout 90s adb exec-out screencap -p > inspection/before-start.png
           SIZE=$(adb shell wm size | awk -F '[:x ]+' '/Physical size/ {print $3, $4}')
           WIDTH=$(echo "$SIZE" | awk '{print $1}')
@@ -161,7 +164,7 @@ jobs:
           Y=$((HEIGHT * 60 / 100))
           echo "Tapping Start near button center at $X,$Y on ${WIDTH}x${HEIGHT}"
           timeout 20s adb shell input tap "$X" "$Y"
-          sleep 12
+          sleep 8
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
             echo "Start tap did not change the screen; retrying at the exact button center."
