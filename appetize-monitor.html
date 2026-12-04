@@ -21,7 +21,14 @@ button.primary{background:#087eaa;border-color:#25b9ed}button:disabled{opacity:.
 small{display:block;color:#8aa7bb;margin-top:10px;line-height:1.7}
 </style>
 <script>
-(function(){const n=window,i=document,o=i.getElementsByTagName("script")[0],t=i.createElement("script");t.src="https://js.appetize.io/embed.js";t.async=1;o.parentNode.insertBefore(t,o);n.appetizeReady=new Promise((resolve,reject)=>{t.onload=resolve;t.onerror=()=>reject(new Error("تعذر تحميل Appetize JavaScript SDK"));});})();
+(function () {
+ const n=window,i=document,o=i.getElementsByTagName("script")[0],t=i.createElement("script");
+ t.src="https://js.appetize.io/embed.js";t.async=1;
+ const ready=new Promise((resolve,reject)=>{t.onload=resolve;t.onerror=()=>reject(new Error("تعذر تحميل Appetize JavaScript SDK"));});
+ n.appetize={getClient:(...args)=>ready.then(()=>n.appetize.getClient(...args))};
+ o.parentNode.insertBefore(t,o);
+ n.appetizeReady=ready;
+})();
 </script>
 </head>
 <body>
