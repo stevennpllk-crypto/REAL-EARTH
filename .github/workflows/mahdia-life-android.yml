@@ -247,6 +247,43 @@ jobs:
             exit 1
           fi
           echo "Verified joystick movement: $MOVE_COUNT movement logs across $MOVE_POSITIONS distinct player positions."
+          # Vehicle regression: enter the nearby hatchback, drive forward, then exit.
+          VEHICLE_BUTTON_X=107
+          VEHICLE_BUTTON_Y=$((HEIGHT - NAV_BAR_HEIGHT - 170))
+          echo "Testing vehicle entry at ${VEHICLE_BUTTON_X},${VEHICLE_BUTTON_Y}..."
+          timeout 20s adb shell input tap "$VEHICLE_BUTTON_X" "$VEHICLE_BUTTON_Y"
+          VEHICLE_ENTERED=0
+          for attempt in $(seq 1 15); do
+            if adb logcat -d -v brief | grep -q 'MAHDIA_VEHICLE_ENTERED'; then VEHICLE_ENTERED=1; break; fi
+            sleep 1
+          done
+          if [ "$VEHICLE_ENTERED" != "1" ]; then
+            echo "ERROR: Vehicle interaction did not enter the vehicle."
+            adb logcat -d -v time > inspection/android-logcat.txt
+            exit 1
+          fi
+          echo "Vehicle entry confirmed; testing forward steering input..."
+          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_X" "$((JOY_Y - 38))" 2200
+          sleep 2
+          adb logcat -d -v time > inspection/android-logcat.txt
+          VEHICLE_MOVES=$(grep -c 'MAHDIA_VEHICLE_MOVE' inspection/android-logcat.txt || true)
+          VEHICLE_POSITIONS=$(grep -oE 'MAHDIA_VEHICLE_MOVE [-0-9.]+ [-0-9.]+' inspection/android-logcat.txt | awk '{print $2, $3}' | sort -u | wc -l)
+          if [ "$VEHICLE_MOVES" -lt 1 ] || [ "$VEHICLE_POSITIONS" -lt 1 ]; then
+            echo "ERROR: Vehicle did not report movement after joystick input."
+            exit 1
+          fi
+          echo "Vehicle movement confirmed: $VEHICLE_MOVES movement logs across $VEHICLE_POSITIONS positions."
+          timeout 20s adb shell input tap "$VEHICLE_BUTTON_X" "$VEHICLE_BUTTON_Y"
+          VEHICLE_EXITED=0
+          for attempt in $(seq 1 10); do
+            if adb logcat -d -v brief | grep -q 'MAHDIA_VEHICLE_EXITED'; then VEHICLE_EXITED=1; break; fi
+            sleep 1
+          done
+          if [ "$VEHICLE_EXITED" != "1" ]; then
+            echo "ERROR: Vehicle exit interaction was not confirmed."
+            exit 1
+          fi
+          echo "Vehicle entry, movement and exit interaction confirmed."
           test -s inspection/mahdia-life-android.png
           file inspection/mahdia-life-android.png
           sha256sum inspection/mahdia-life-android.png
