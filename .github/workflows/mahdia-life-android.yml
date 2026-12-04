@@ -24,6 +24,14 @@ jobs:
         with:
           packages: platform-tools
       - run: npm install
+      - name: Bundle Three.js modules for offline Android WebView
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/three/build/three.module.js www/vendor/three.module.js
+          cp node_modules/three/examples/jsm/loaders/GLTFLoader.js www/vendor/GLTFLoader.js
+          sed -i "s/from 'three'/from '.\/three.module.js'/g" www/vendor/GLTFLoader.js
+          test -s www/vendor/three.module.js
+          test -s www/vendor/GLTFLoader.js
       - name: Cache free Ara 3D character data
         uses: actions/cache@v4
         with:
