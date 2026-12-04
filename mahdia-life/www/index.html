@@ -197,18 +197,6 @@ const waterMaterial=new THREE.MeshPhysicalMaterial({color:0x287f9d,metalness:.32
 const waterSurface=new THREE.Mesh(new THREE.PlaneGeometry(25,130,1,1),waterMaterial);waterSurface.rotation.x=-Math.PI/2;waterSurface.position.set(19,-.012,0);scene.add(waterSurface);
 // A thin wet-stone strip gives the waterfront edge a subtle reflective highlight.
 const wetStone=new THREE.Mesh(new THREE.PlaneGeometry(1.05,130),new THREE.MeshPhysicalMaterial({color:0x8e9a98,metalness:.18,roughness:.24,clearcoat:.8}));wetStone.rotation.x=-Math.PI/2;wetStone.position.set(7.05,.012,0);scene.add(wetStone);
-// Character refinement: black sports shirt, sleeves, exposed forearms, neck and shoe silhouettes.
-const shirtBlack=new THREE.MeshStandardMaterial({color:0x11171d,roughness:.82});
-const skinPbr=new THREE.MeshStandardMaterial({color:0xb98162,roughness:.78});
-const shoeBlack=new THREE.MeshStandardMaterial({color:0x080b0e,roughness:.88});
-
-const neck=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.28,12),skinPbr);neck.position.set(0,2.16,0);player.add(neck);
-for(const side of [-1,1]){
- const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.28,3,7),shirtBlack);sleeve.position.set(side*.58,1.88,0);sleeve.rotation.z=side*.22;player.add(sleeve);
- const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,7),skinPbr);forearm.position.set(side*.64,1.25,0);forearm.rotation.z=side*.08;player.add(forearm);
- const shoe=new THREE.Mesh(new THREE.BoxGeometry(.39,.19,.58),shoeBlack);shoe.position.set(side*.23,.12,-.12);player.add(shoe);
- const cuff=new THREE.Mesh(new THREE.TorusGeometry(.108,.025,6,12),shirtBlack);cuff.rotation.x=Math.PI/2;cuff.position.set(side*.64,1.0,0);player.add(cuff);
-}
 // Fine facade glazing: reflective blue-grey glass panes and window frames along both building rows.
 const glassPbr=new THREE.MeshPhysicalMaterial({color:0x7195a2,metalness:.42,roughness:.18,clearcoat:.8});
 for(let z=-50;z<52;z+=11){for(const x of [-17,-1]){for(const wx of [-1.5,0,1.5]){const pane=new THREE.Mesh(new THREE.PlaneGeometry(.56,.7),glassPbr);pane.position.set(x+wx,2.0,z+3.665);scene.add(pane);const sill=box(x+wx,1.59,z+3.83,.72,.07,.28,trimMat);}}}
@@ -221,7 +209,20 @@ for(let z=-44;z<50;z+=22){for(const x of [-17,-1]){const tank=new THREE.Mesh(new
 box(21,3,-35,8,6,9,mat(0xc5b28f));box(21,6.2,-35,9,.5,10,mat(0x9c8768));box(24,8,-35,2,4,2,mat(0xd5c6a8));
 const marker=new THREE.Mesh(new THREE.TorusGeometry(.9,.12,8,24),gold);marker.position.set(0,1.8,-22);scene.add(marker);const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2,8),gold);beacon.position.set(0,1,-22);scene.add(beacon);
 // Third-person avatar built from simple articulated primitives
-const player=new THREE.Group();scene.add(player);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),dark);torso.position.y=1.55;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),skin);head.position.y=2.45;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,24,16,0,Math.PI*2,0,Math.PI/2),dark);hair.position.y=2.55;player.add(hair);const legs=[],arms=[];for(const x of [-.23,.23]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.72,3,6),mat(0x27313b));l.position.set(x,.55,0);player.add(l);legs.push(l);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.48),dark);shoe.position.set(x,.12,-.08);player.add(shoe)}for(const x of [-.57,.57]){const a=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.62,3,6),mat(0x1685a5));a.position.set(x,1.62,0);a.rotation.z=x<0?-.12:.12;player.add(a);arms.push(a)}arms.forEach(a=>a.material=shirtBlack);player.position.set(4.5,0,15);
+const player=new THREE.Group();scene.add(player);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),dark);torso.position.y=1.55;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),skin);head.position.y=2.45;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,24,16,0,Math.PI*2,0,Math.PI/2),dark);hair.position.y=2.55;player.add(hair);const legs=[],arms=[];for(const x of [-.23,.23]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.72,3,6),mat(0x27313b));l.position.set(x,.55,0);player.add(l);legs.push(l);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.48),dark);shoe.position.set(x,.12,-.08);player.add(shoe)}for(const x of [-.57,.57]){const a=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.62,3,6),mat(0x1685a5));a.position.set(x,1.62,0);a.rotation.z=x<0?-.12:.12;player.add(a);arms.push(a)}
+// Character refinement: black sports shirt, sleeves, exposed forearms, neck and shoe silhouettes.
+const shirtBlack=new THREE.MeshStandardMaterial({color:0x11171d,roughness:.82});
+const skinPbr=new THREE.MeshStandardMaterial({color:0xb98162,roughness:.78});
+const shoeBlack=new THREE.MeshStandardMaterial({color:0x080b0e,roughness:.88});
+
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.28,12),skinPbr);neck.position.set(0,2.16,0);player.add(neck);
+for(const side of [-1,1]){
+ const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.28,3,7),shirtBlack);sleeve.position.set(side*.58,1.88,0);sleeve.rotation.z=side*.22;player.add(sleeve);
+ const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,7),skinPbr);forearm.position.set(side*.64,1.25,0);forearm.rotation.z=side*.08;player.add(forearm);
+ const shoe=new THREE.Mesh(new THREE.BoxGeometry(.39,.19,.58),shoeBlack);shoe.position.set(side*.23,.12,-.12);player.add(shoe);
+ const cuff=new THREE.Mesh(new THREE.TorusGeometry(.108,.025,6,12),shirtBlack);cuff.rotation.x=Math.PI/2;cuff.position.set(side*.64,1.0,0);player.add(cuff);
+}
+arms.forEach(a=>a.material=shirtBlack);player.position.set(4.5,0,15);
 let active=false,moveX=0,moveY=0,running=false,camMode=0,mission=false,jumpV=0;const clock=new THREE.Clock();
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
 function canOccupy(x,z){if(x < -23 || x > 5.8 || z < -58 || z > 58)return false;for(const b of colliders){const dx=Math.max(Math.abs(x-b.x)-b.halfW,0),dz=Math.max(Math.abs(z-b.z)-b.halfD,0);if(dx*dx+dz*dz<.01)return false;}return true}
