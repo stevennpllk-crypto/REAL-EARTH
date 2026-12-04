@@ -3,7 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [mahdia-life-alpha]
-    paths: ['mahdia-life/**']
+    paths:
+        - 'mahdia-life/**'
+        - '.github/workflows/mahdia-life-android.yml'
 permissions:
   contents: read
 jobs:
