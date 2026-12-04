@@ -133,6 +133,16 @@ jobs:
           sleep 22
           echo 'Capturing the screen after Start...'
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
+          # Pixel 2 AVD is configured as 720x1280 at 320 dpi (360x640 dp).
+          # Drag the on-screen joystick right to verify touch movement is wired.
+          echo 'Testing joystick movement...'
+          timeout 20s adb shell input swipe 72 1144 112 1144 1500
+          sleep 3
+          timeout 90s adb exec-out screencap -p > inspection/after-movement.png
+          if cmp -s inspection/mahdia-life-android.png inspection/after-movement.png; then
+            echo "ERROR: display unchanged after joystick movement."
+            exit 1
+          fi
           adb logcat -d -v time > inspection/android-logcat.txt
           test -s inspection/mahdia-life-android.png
           file inspection/mahdia-life-android.png
