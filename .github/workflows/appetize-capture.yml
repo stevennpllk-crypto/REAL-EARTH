@@ -1,0 +1,39 @@
+name: Capture MAHDIA LIFE from Appetize
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_session:
+        description: "Confirm starting one Appetize emulator session (may consume account minutes/credits)"
+        required: true
+        type: choice
+        options:
+          - "I authorize one session"
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: ${{ inputs.confirm_session == 'I authorize one session' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install chromium --with-deps
+      - name: Start Appetize and capture screen
+        env:
+          APPETIZE_PUBLIC_KEY: j6bhqfsfv7bupa3e36x7vmkvcq
+          SESSION_TIMEOUT_MS: 150000
+        run: node scripts/appetize-capture.mjs
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahdia-life-appetize-screenshot
+          path: capture/
+          if-no-files-found: warn
+          retention-days: 7
