@@ -59,7 +59,7 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools emulator'
-      - name: Start Android emulator with TCG and recover ADB offline state
+      - name: Start emulator, launch gameplay and capture Android scene
         id: emulator
         continue-on-error: true
         run: |
@@ -105,11 +105,6 @@ jobs:
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
           echo "Android emulator boot completed."
-      - name: Launch gameplay and capture Android scene
-        if: steps.emulator.outcome == 'success'
-        timeout-minutes: 5
-        run: |
-          set -euxo pipefail
           adb logcat -c
           echo 'Installing APK on the booted emulator...'
           timeout 90s adb install apk/app-debug.apk
@@ -152,7 +147,7 @@ jobs:
       - name: Mark inspection failed if emulator could not boot
         if: always()
         run: |
-          if [ "${{ steps.emulator.conclusion }}" != "success" ]; then
+          if [ "${{ steps.emulator.outcome }}" != "success" ]; then
             echo "Android emulator boot failed; inspect inspection/emulator.log in the uploaded artifact."
             exit 1
           fi
