@@ -56,6 +56,20 @@ for(let z=-44;z<50;z+=23){const bench=new THREE.Group();const seat=new THREE.Mes
 for(const v of scene.children){if(v.isGroup&&v.children.length>10&&v.position.x===-9){v.children.forEach(m=>{if(m.material&&m.material.isMeshStandardMaterial){m.material.envMapIntensity=1.15;m.material.needsUpdate=true}})}}
 // Wind animation for the palm crowns; the motion is deliberately subtle.
 
+
+// ROAD DETAIL PASS: layered asphalt lane markings, zebra crossing and reflective curb studs.
+const roadPaint=new THREE.MeshStandardMaterial({color:0xe8e1cf,roughness:.82});
+for(let z=-58;z<60;z+=7){const dash=new THREE.Mesh(new THREE.PlaneGeometry(.13,3.2),roadPaint);dash.rotation.x=-Math.PI/2;dash.position.set(-9,.067,z);scene.add(dash)}
+for(let z=-10;z< -6;z+=.72){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(7.2,.34),roadPaint);stripe.rotation.x=-Math.PI/2;stripe.position.set(-9,.071,z);scene.add(stripe)}
+const curbReflect=new THREE.MeshStandardMaterial({color:0xe4d6b8,metalness:.22,roughness:.34});
+for(let z=-58;z<60;z+=1.8){const stud=new THREE.Mesh(new THREE.BoxGeometry(.12,.045,.12),curbReflect);stud.position.set(-4.9,.09,z);scene.add(stud)}
+// Street furniture: bollards, bins and detailed promenade lamps with warm emissive housings.
+const bollardMat=new THREE.MeshStandardMaterial({color:0xddd2bd,roughness:.72}),binMat=new THREE.MeshStandardMaterial({color:0x244b59,metalness:.55,roughness:.48});
+for(let z=-52;z<56;z+=13){const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.82,12),bollardMat);post.position.set(5.65,.42,z);post.castShadow=true;scene.add(post);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,12),rimMat);cap.position.set(5.65,.86,z);scene.add(cap);
+ const bin=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.29,.78,12),binMat);body.position.y=.39;bin.add(body);const lid=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.09,12),rimMat);lid.position.y=.83;bin.add(lid);bin.position.set(4.7,0,z+2);scene.add(bin)}
+// More precise renderer color pipeline and physically based light response.
+renderer.toneMappingExposure=1.18;renderer.outputColorSpace=THREE.SRGBColorSpace;
+
 // REFERENCE-QUALITY PASS: coastal promenade, Mediterranean facades, parked cars and Tunisian flag
 // Procedural pavement texture: generated locally, no external image dependency.
 function proceduralTexture(base, flecks, count=1800){
