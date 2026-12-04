@@ -31,20 +31,20 @@
     "garmentStyles": {
       "camp_shirt": {
         "pattern": "solid",
-        "color": "#27445B",
-        "color2": "#D6C7A8"
+        "color": "#35677B",
+        "color2": "#E7D8B8"
       },
       "cargo_pants": {
         "pattern": "solid",
-        "color": "#343A3E",
+        "color": "#4B4A40",
         "color2": "#77756A"
       },
       "sneakers": {
-        "color": "#E8E5DB",
+        "color": "#D8D4C8",
         "color2": "#202A31"
       }
     },
-    "detail": "medium",
+    "detail": "high",
     "rig": "game",
     "restPose": "T",
     "faceBones": true,
@@ -52,5 +52,6 @@
     "faceShapes": true,
     "speechShapes": true,
     "expression": "neutral"
-  }
+  },
+  "detail": "high"
 }
