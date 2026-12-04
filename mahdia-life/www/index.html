@@ -10,7 +10,7 @@
 <div id="status">تحميل محرك العالم ثلاثي الأبعاد…</div>
 <div id="start"><div class="card"><h1>MAHDIA LIFE</h1><p>نسخة ثلاثية الأبعاد تجريبية لمدينة ساحلية مستوحاة من المهدية. تحكم بالشخصية من منظور خلفي، واستكشف الشوارع والكورنيش والنخيل والبحر.</p><button id="play" onclick="window.__MAHDIA_START_GAME__();window.dispatchEvent(new Event('mahdia-start'))">ابدأ اللعب</button></div></div>
 <script>
-// Runtime status is initialized by the early non-module bootstrap above.
+window.__MAHDIA_LIFE__={booted:false,started:false,frames:0,error:null};
 window.__MAHDIA_START_GAME__=function(){
   window.__MAHDIA_LIFE__.started=true;
   document.getElementById('start')?.remove();
@@ -21,7 +21,7 @@ window.__MAHDIA_START_GAME__=function(){
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-window.__MAHDIA_LIFE__={booted:false,started:false,frames:0,error:null};
+window.__MAHDIA_LIFE__=window.__MAHDIA_LIFE__||{booted:false,started:false,frames:0,error:null};
 window.addEventListener('error',event=>{window.__MAHDIA_LIFE__.error=event.message||'runtime error';});
 window.addEventListener('unhandledrejection',event=>{window.__MAHDIA_LIFE__.error=String(event.reason||'unhandled rejection');});
 // Register Start before the expensive world construction so early Android taps are never lost.
