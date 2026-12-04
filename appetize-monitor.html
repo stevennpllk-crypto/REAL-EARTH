@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081827">
+<title>MAHDIA LIFE — Appetize Monitor</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#071522;color:#eef7ff}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#173958,#071522 65%);min-height:100vh}
+main{max-width:1100px;margin:auto}.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(20px,4vw,30px);margin:4px 0}p{color:#a9c3d8;margin:6px 0 14px}
+.tag{font-size:12px;color:#83dcff;border:1px solid #2d6687;padding:6px 10px;border-radius:20px}
+.device{margin-top:14px;background:#020a11;border:1px solid #29465b;border-radius:16px;overflow:hidden;min-height:360px;display:grid;place-items:center}
+iframe{border:0;width:100%;height:min(78vh,820px);min-height:360px;background:#000}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+button{border:1px solid #3c7598;background:#12344b;color:#fff;border-radius:10px;padding:11px 15px;font:inherit;font-weight:650}
+button.primary{background:#087eaa;border-color:#25b9ed}button:disabled{opacity:.45}
+#status{padding:12px;border:1px solid #29465b;border-radius:12px;background:#0b2030;color:#b9d8eb;white-space:pre-wrap}
+#shot{display:none;width:100%;height:auto;margin-top:12px;border:1px solid #3c7598;border-radius:12px}
+small{display:block;color:#8aa7bb;margin-top:10px;line-height:1.7}
+</style>
+<script>
+(function(){const n=window,i=document,o=i.getElementsByTagName("script")[0],t=i.createElement("script");t.src="https://js.appetize.io/embed.js";t.async=1;o.parentNode.insertBefore(t,o);n.appetizeReady=new Promise((resolve,reject)=>{t.onload=resolve;t.onerror=()=>reject(new Error("تعذر تحميل Appetize JavaScript SDK"));});})();
+</script>
+</head>
+<body>
+<main>
+ <div class="head"><div><h1>MAHDIA LIFE — مراقبة المحاكي</h1><p>عرض جلسة Appetize والتقاط صورة فعلية من شاشة الجهاز.</p></div><span class="tag">BUILD: j6bhqfsfv7bupa3e36x7vmkvcq</span></div>
+ <div class="device"><iframe id="device" title="MAHDIA LIFE Appetize Emulator" src="https://appetize.io/embed/j6bhqfsfv7bupa3e36x7vmkvcq" allow="camera;microphone;clipboard-read;clipboard-write"></iframe></div>
+ <div class="actions">
+  <button class="primary" id="connect">الاتصال بجلسة المحاكي</button>
+  <button id="capture" disabled>التقاط صورة الشاشة</button>
+  <button id="refresh">إعادة تحميل المحاكي</button>
+  <button id="download" disabled>تنزيل الصورة</button>
+ </div>
+ <div id="status" role="status">الحالة: لم يتم إنشاء جلسة SDK بعد. اضغط «الاتصال بجلسة المحاكي».</div>
+ <img id="shot" alt="لقطة شاشة فعلية من محاكي Appetize">
+ <small>ملاحظة: هذه الصفحة لا تتجاوز تسجيل الدخول أو صلاحيات Appetize. إذا طلب Appetize صلاحية أو كانت الجلسة غير متاحة، ستظهر رسالة الخطأ هنا. لا تُدخل مفاتيح API أو كلمات مرور في هذه الصفحة.</small>
+</main>
+<script>
+let client=null,session=null,lastImage=null;
+const $=id=>document.getElementById(id);
+function status(s){$("status").textContent="الحالة: "+s;}
+$("connect").addEventListener("click",async()=>{
+ $("connect").disabled=true;status("جارٍ تحميل SDK والاتصال...");
+ try{
+  await window.appetizeReady;
+  client=await window.appetize.getClient("#device");
+  client.on("session",s=>{session=s;status("بدأت جلسة Appetize.");$("capture").disabled=false;});
+  session=await client.startSession();
+  if(session){
+   session.on("firstFrameReceived",()=>status("وصل أول إطار من المحاكي. يمكنك التقاط صورة الشاشة."));
+   session.on("error",e=>status("خطأ في الجلسة: "+(e?.message||JSON.stringify(e))));
+   $("capture").disabled=false;status("تم إنشاء الجلسة. انتظر ظهور اللعبة ثم التقط صورة الشاشة.");
+  }else{status("لم تُرجع Appetize كائن جلسة. استخدم زر Tap to Play داخل إطار المحاكي ثم أعد المحاولة.");}
+ }catch(e){status("فشل الاتصال: "+(e?.message||String(e)));}
+ finally{$("connect").disabled=false;}
+});
+$("capture").addEventListener("click",async()=>{
+ if(!session){status("لا توجد جلسة SDK نشطة. اتصل أولاً.");return;}
+ $("capture").disabled=true;status("جارٍ التقاط صورة من الجهاز...");
+ try{
+  const result=await session.screenshot("base64");
+  if(!result?.data)throw new Error("لم تُرجع الجلسة بيانات صورة.");
+  const mime=result.mimeType||"image/png";
+  lastImage=result.data.startsWith("data:")?result.data:"data:"+mime+";base64,"+result.data;
+  $("shot").src=lastImage;$("shot").style.display="block";$("download").disabled=false;
+  status("نجح التقاط صورة فعلية من جلسة Appetize. يمكنك تنزيلها وإرسالها في المحادثة.");
+ }catch(e){status("تعذر التقاط الصورة: "+(e?.message||String(e)));}
+ finally{$("capture").disabled=false;}
+});
+$("download").addEventListener("click",()=>{
+ if(!lastImage)return;
+ const a=document.createElement("a");a.href=lastImage;a.download="mahdia-life-appetize-screen.png";a.click();
+});
+$("refresh").addEventListener("click",()=>location.reload());
+</script>
+</body>
+</html>
