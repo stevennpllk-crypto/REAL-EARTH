@@ -127,16 +127,24 @@ jobs:
           HEIGHT=$(echo "$SIZE" | awk '{print $2}')
           test -n "$WIDTH" && test -n "$HEIGHT"
           X=$((WIDTH / 2))
-          Y=$((HEIGHT * 62 / 100))
-          echo "Tapping Start at $X,$Y on ${WIDTH}x${HEIGHT}"
+          Y=$((HEIGHT * 60 / 100))
+          echo "Tapping Start near button center at $X,$Y on ${WIDTH}x${HEIGHT}"
           timeout 20s adb shell input tap "$X" "$Y"
-          sleep 22
-          echo 'Capturing the screen after Start...'
+          sleep 5
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
-          # Pixel 2 AVD is configured as 720x1280 at 320 dpi (360x640 dp).
-          # Drag the on-screen joystick right to verify touch movement is wired.
-          echo 'Testing joystick movement...'
-          timeout 20s adb shell input swipe 72 1144 112 1144 1500
+          if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
+            echo "Start tap did not change the screen; retrying at the exact button center."
+            timeout 20s adb shell input tap "$X" "$((HEIGHT * 60 / 100))"
+            sleep 5
+            timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
+          fi
+          if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
+            echo "ERROR: Start overlay is still visible after taps."
+            exit 1
+          fi
+          # Joystick is rendered in the upper-left corner of the 720x1280 screen.
+          echo 'Testing joystick movement at the visible joystick...'
+          timeout 20s adb shell input swipe 90 136 130 136 1500
           sleep 3
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           if cmp -s inspection/mahdia-life-android.png inspection/after-movement.png; then
