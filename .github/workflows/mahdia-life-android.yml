@@ -164,7 +164,8 @@ jobs:
           Y=$((HEIGHT * 60 / 100))
           echo "Tapping Start near button center at $X,$Y on ${WIDTH}x${HEIGHT}"
           timeout 20s adb shell input tap "$X" "$Y"
-          sleep 8
+          # High-detail GLB is 36 MB; allow WebView time to finish parsing and uploading it to WebGL.
+          sleep 30
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
             echo "Start tap did not change the screen; retrying at the exact button center."
@@ -179,7 +180,7 @@ jobs:
           # Joystick is the large circular control at the bottom-right of the 720x1280 screen.
           echo 'Testing joystick movement at the visible bottom-right joystick...'
           timeout 20s adb shell input swipe 588 1095 632 1095 1800
-          sleep 3
+          sleep 8
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
           if cmp -s inspection/mahdia-life-android.png inspection/after-movement.png; then
