@@ -5,6 +5,8 @@ on:
     branches: [mahdia-life-alpha]
     paths:
       - '.github/workflows/mahdia-life-visual-inspection.yml'
+      - 'mahdia-life/www/index.html'
+      - 'mahdia-life/capacitor.config.json'
 permissions:
   actions: read
   contents: read
@@ -12,13 +14,18 @@ jobs:
   capture:
     runs-on: ubuntu-latest
     steps:
-      - name: Download the verified APK build
+      - name: Select latest successful Android APK build
+        id: apk
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 47353273243 --repo stevennpllk-crypto/REAL-EARTH --name mahdia-life-debug-apk --dir apk
+          RUN_ID=$(gh run list --repo ${{ github.repository }} --workflow mahdia-life-android.yml --branch mahdia-life-alpha --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$RUN_ID"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "Using successful APK build run: $RUN_ID"
+          gh run download "$RUN_ID" --repo ${{ github.repository }} --name mahdia-life-debug-apk --dir apk
           test -s apk/app-debug.apk
-      - name: Boot Android emulator and capture the game
+      - name: Boot Android emulator, launch game and capture scene
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -28,16 +35,40 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
+            set -euo pipefail
+            mkdir -p inspection
+            adb logcat -c
             adb install apk/app-debug.apk
             adb shell monkey -p com.jassim.mahdialife 1
-            sleep 55
-            mkdir -p inspection
+            sleep 18
+            adb exec-out screencap -p > inspection/before-start.png
+            SIZE=$(adb shell wm size | sed -n 's/.*Physical size: \\([0-9]*\\)x\\([0-9]*\\).*/\\1 \\2/p' | tr -d '\\r')
+            WIDTH=$(echo "$SIZE" | awk '{print $1}')
+            HEIGHT=$(echo "$SIZE" | awk '{print $2}')
+            test -n "$WIDTH" && test -n "$HEIGHT"
+            X=$((WIDTH / 2))
+            Y=$((HEIGHT * 62 / 100))
+            echo "Tapping start button at $X,$Y on ${WIDTH}x${HEIGHT}"
+            adb shell input tap "$X" "$Y"
+            sleep 22
             adb exec-out screencap -p > inspection/mahdia-life-android.png
+            adb logcat -d -v time > inspection/android-logcat.txt
             test -s inspection/mahdia-life-android.png
-      - name: Upload the captured scene
+            file inspection/mahdia-life-android.png
+            sha256sum inspection/mahdia-life-android.png
+            if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
+              echo "ERROR: screen did not change after tapping Start; game may not have entered play mode."
+              exit 1
+            fi
+            if grep -E -i 'Uncaught (ReferenceError|TypeError|SyntaxError)|ReferenceError:|Uncaught Error|WebGL context lost' inspection/android-logcat.txt; then
+              echo "ERROR: JavaScript/WebGL runtime error found in Android logcat."
+              exit 1
+            fi
+      - name: Upload screenshots and runtime logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mahdia-life-android-scene
-          path: inspection/mahdia-life-android.png
+          path: inspection/
           if-no-files-found: error
           retention-days: 7
