@@ -229,8 +229,10 @@ jobs:
           # Its CSS box is 108x108px with 12px horizontal and 14px bottom margins.
           # The Android screenshot includes a 48px navigation bar below the WebView.
           NAV_BAR_HEIGHT=48
-          JOY_X=$((WIDTH - 12 - 54))
-          JOY_Y=$((HEIGHT - NAV_BAR_HEIGHT - 14 - 54))
+          # Emulator screenshots are physical pixels while the WebView CSS viewport is half-size (2x density).
+          # Convert the CSS joystick center and bottom offset into screenshot coordinates.
+          JOY_X=$((WIDTH - 2 * 12 - 2 * 54))
+          JOY_Y=$((HEIGHT - NAV_BAR_HEIGHT - 2 * 14 - 2 * 54))
           JOY_END_X=$((JOY_X - 55))
           echo "Testing the bottom-right joystick at its CSS center from ${JOY_X},${JOY_Y} to ${JOY_END_X},${JOY_Y}..."
           timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 2500
