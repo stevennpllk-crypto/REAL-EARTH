@@ -236,7 +236,7 @@ for(const side of [-1,1]){
  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.39,.19,.58),shoeBlack);shoe.position.set(side*.23,.12,-.12);player.add(shoe);
  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.108,.025,6,12),shirtBlack);cuff.rotation.x=Math.PI/2;cuff.position.set(side*.64,1.0,0);player.add(cuff);
 }
-arms.forEach(a=>a.material=shirtBlack);player.position.set(4.5,0,15);
+arms.forEach(a=>a.material=shirtBlack);player.position.set(1.2,0,15);
 // First drivable vehicle: lightweight original low-poly coastal hatchback.
 const vehicle=new THREE.Group(),vehiclePaint=new THREE.MeshStandardMaterial({color:0x167e9b,metalness:.42,roughness:.38}),vehicleGlass=new THREE.MeshStandardMaterial({color:0x142b39,metalness:.25,roughness:.22}),vehicleRubber=new THREE.MeshStandardMaterial({color:0x171b20,roughness:.92}),vehicleLampMat=new THREE.MeshStandardMaterial({color:0xffe6ad,emissive:0xffc86a,emissiveIntensity:.55});
 function vehiclePart(geo,material,x,y,z){const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);vehicle.add(mesh);return mesh}
