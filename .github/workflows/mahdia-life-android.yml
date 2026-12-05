@@ -245,7 +245,7 @@ jobs:
           JOY_Y=$((HEIGHT - NAV_BAR_HEIGHT - 2 * 14 - 2 * 54))
           JOY_END_X=$((JOY_X - 55))
           echo "Testing the bottom-right joystick at its CSS center from ${JOY_X},${JOY_Y} to ${JOY_END_X},${JOY_Y}..."
-          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 2500
+          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 2500
           sleep 4
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
@@ -283,7 +283,7 @@ jobs:
             exit 1
           fi
           echo "Vehicle entry confirmed; testing forward steering input..."
-          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_X" "$((JOY_Y - 38))" 2200
+          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y" "$JOY_X" "$((JOY_Y - 38))" 2200
           sleep 2
           adb logcat -d -v time > inspection/android-logcat.txt
           VEHICLE_MOVES=$(grep -c 'MAHDIA_VEHICLE_MOVE' inspection/android-logcat.txt || true)
