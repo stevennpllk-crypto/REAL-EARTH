@@ -71,6 +71,14 @@ jobs:
           fi
           test -s www/assets/characters/player.glb
           ls -lh www/assets/characters/player.glb
+      - name: Download CC0 realistic coastal scene assets
+        run: |
+          mkdir -p www/assets/realistic
+          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/8e1a5dc9fb724340b2c743a7c6e1948060a0244a32d13aa3021a7acf5ddd5f77' -o www/assets/realistic/date-palm-tree.glb
+          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/e35477bb7496a6e35e8b13a75fee4f1b7e172ffa135b13a81d715c59271d5f95' -o www/assets/realistic/compact-hatchback.glb
+          test -s www/assets/realistic/date-palm-tree.glb
+          test -s www/assets/realistic/compact-hatchback.glb
+          ls -lh www/assets/realistic/*.glb
       - name: Validate Three.js module JavaScript syntax
         run: |
           node -e "const fs=require('fs');const s=fs.readFileSync('www/index.html','utf8');const m=s.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/);if(!m)throw new Error('Three.js module script not found');fs.writeFileSync('/tmp/mahdia-life-module.mjs',m[1]);"
