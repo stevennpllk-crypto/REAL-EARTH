@@ -248,8 +248,10 @@ jobs:
           fi
           echo "Verified joystick movement: $MOVE_COUNT movement logs across $MOVE_POSITIONS distinct player positions."
           # Vehicle regression: enter the nearby hatchback, drive forward, then exit.
-          VEHICLE_BUTTON_X=107
-          VEHICLE_BUTTON_Y=$((HEIGHT - NAV_BAR_HEIGHT - 170))
+          # The interact button is the first RTL grid button: right column, top row.
+          # Use the screenshot-confirmed center rather than the old run-button coordinate.
+          VEHICLE_BUTTON_X=$((WIDTH * 29 / 100))
+          VEHICLE_BUTTON_Y=$((HEIGHT * 70 / 100))
           echo "Testing vehicle entry at ${VEHICLE_BUTTON_X},${VEHICLE_BUTTON_Y}..."
           timeout 20s adb shell input tap "$VEHICLE_BUTTON_X" "$VEHICLE_BUTTON_Y"
           VEHICLE_ENTERED=0
