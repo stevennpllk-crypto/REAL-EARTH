@@ -36,7 +36,7 @@ scene.add(new THREE.HemisphereLight(0xcceaff,0x88745c,2));const sun=new THREE.Di
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
 const sand=mat(0xc6b99e),road=mat(0x41484b),sidewalk=mat(0xd8cbb2),white=mat(0xe8e0d0),blue=mat(0x9fbac0),windowMat=new THREE.MeshStandardMaterial({color:0x577d8b,roughness:.35}),green=mat(0x27784d),trunk=mat(0x79543a),dark=mat(0x202832),skin=mat(0xb98162),gold=mat(0xffc64b);
 function box(x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-function palm(x,z){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,3.1,16),trunk);t.position.y=1.55;g.add(t);for(let i=0;i<8;i++){const a=i*Math.PI/4,leaf=new THREE.Mesh(new THREE.ConeGeometry(.22,2.5,12),green);leaf.position.set(Math.cos(a)*.9,3.1,Math.sin(a)*.9);leaf.rotation.z=-Math.PI/2;leaf.rotation.y=-a;g.add(leaf)}g.position.set(x,0,z);scene.add(g)}
+const palmFallbacks=[],palmPositions=[];function palm(x,z){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,3.1,16),trunk);t.position.y=1.55;g.add(t);for(let i=0;i<8;i++){const a=i*Math.PI/4,leaf=new THREE.Mesh(new THREE.ConeGeometry(.22,2.5,12),green);leaf.position.set(Math.cos(a)*.9,3.1,Math.sin(a)*.9);leaf.rotation.z=-Math.PI/2;leaf.rotation.y=-a;g.add(leaf)}g.position.set(x,0,z);scene.add(g);palmFallbacks.push(g);palmPositions.push([x,z])}
 const lampGlows=[];function streetLamp(x,z){const g=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,3.5,6),dark);pole.position.y=1.75;g.add(pole);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.8,6),dark);arm.rotation.z=Math.PI/2;arm.position.set(.34,3.35,0);g.add(arm);const lamp=new THREE.Mesh(new THREE.BoxGeometry(.38,.22,.28),new THREE.MeshStandardMaterial({color:0xffe3a0,emissive:0xffb94d,emissiveIntensity:.45}));lamp.position.set(.68,3.27,0);g.add(lamp);lampGlows.push(lamp.material);g.position.set(x,0,z);scene.add(g)}
 // Ground, promenade, road and sea
 box(0,-.22,0,90,.4,130,sand);box(0,-.03,7,13,.12,130,sidewalk);box(-9,-.02,0,8,.12,130,road);box(19,-.15,0,25,.25,130,mat(0x287f9d));for(let z=-55;z<65;z+=5){box(6,.045,z,12,.025,.08,mat(0xe6dfc6))}
@@ -90,7 +90,7 @@ function makeFrond(length,angle,material){
  for(let i=0;i<segments;i++)for(let j=0;j<across;j++){const a=i*(across+1)+j,b=a+across+1;indices.push(a,b,a+1,b,b+1,a+1)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.position.y=3.02;mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
 }
-for(let z=-55;z<62;z+=8){for(const x of [3,-18]){const crown=new THREE.Group(),positions=[],indices=[];for(let k=0;k<11;k++){const a=k*Math.PI*2/11+(z*.03),fr=makeFrond(2.25+(k%3)*.22,a,k%3===0?palmLeafBright:palmLeafMat),pa=fr.geometry.attributes.position,idx=fr.geometry.index;const offset=positions.length/3;for(let n=0;n<pa.count;n++)positions.push(pa.getX(n),pa.getY(n),pa.getZ(n));for(let n=0;n<idx.count;n++)indices.push(idx.getX(n)+offset);fr.geometry.dispose()}const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setIndex(indices);merged.computeVertexNormals();const canopy=new THREE.Mesh(merged,[palmLeafMat,palmLeafBright]);canopy.castShadow=false;canopy.receiveShadow=true;crown.add(canopy);crown.position.set(x,0,z);scene.add(crown);windFronds.push({crown,phase:z*.13+x})}}
+for(let z=-55;z<62;z+=8){for(const x of [3,-18]){const crown=new THREE.Group(),positions=[],indices=[];for(let k=0;k<11;k++){const a=k*Math.PI*2/11+(z*.03),fr=makeFrond(2.25+(k%3)*.22,a,k%3===0?palmLeafBright:palmLeafMat),pa=fr.geometry.attributes.position,idx=fr.geometry.index;const offset=positions.length/3;for(let n=0;n<pa.count;n++)positions.push(pa.getX(n),pa.getY(n),pa.getZ(n));for(let n=0;n<idx.count;n++)indices.push(idx.getX(n)+offset);fr.geometry.dispose()}const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setIndex(indices);merged.computeVertexNormals();const canopy=new THREE.Mesh(merged,[palmLeafMat,palmLeafBright]);canopy.castShadow=false;canopy.receiveShadow=true;crown.add(canopy);crown.position.set(x,0,z);scene.add(crown);palmFallbacks.push(crown);windFronds.push({crown,phase:z*.13+x})}}
 // Realistic promenade furniture: stone benches with wooden slats and side supports.
 const benchStone=new THREE.MeshStandardMaterial({color:0xb9aa91,roughness:.9}),benchWood=new THREE.MeshStandardMaterial({color:0x704b32,roughness:.72});
 for(let z=-44;z<50;z+=23){const bench=new THREE.Group();const seat=new THREE.Mesh(new THREE.BoxGeometry(1.7,.13,.48),benchWood);seat.position.y=.58;bench.add(seat);const back=new THREE.Mesh(new THREE.BoxGeometry(1.7,.62,.12),benchWood);back.position.set(0,.91,-.19);bench.add(back);for(const sx of [-.67,.67]){const support=new THREE.Mesh(new THREE.BoxGeometry(.18,.58,.5),benchStone);support.position.set(sx,.3,0);bench.add(support)}for(let sl=-1;sl<=1;sl++){const slat=new THREE.Mesh(new THREE.BoxGeometry(1.65,.055,.08),benchWood);slat.position.set(0,.78+sl*.17,-.255);bench.add(slat)}bench.position.set(4.6,0,z);scene.add(bench)}
@@ -155,7 +155,7 @@ const rimMat=new THREE.MeshStandardMaterial({color:0xaeb8bf,metalness:.9,roughne
 for(let z=-52;z<56;z+=13){const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.82,12),bollardMat);post.position.set(5.65,.42,z);post.castShadow=true;scene.add(post);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,12),rimMat);cap.position.set(5.65,.86,z);scene.add(cap);
  const bin=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.29,.78,12),binMat);body.position.y=.39;bin.add(body);const lid=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.09,12),rimMat);lid.position.y=.83;bin.add(lid);bin.position.set(4.7,0,z+2);scene.add(bin)}
 const lampMat=new THREE.MeshStandardMaterial({color:0xfff2d2,emissive:0xffd58a,emissiveIntensity:.7});
-function makeSedan(x,z,color=0x101b25){
+const parkedCarFallbacks=[];function makeSedan(x,z,color=0x101b25){
  const g=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color,metalness:.78,roughness:.22});
  function part(geo,ma,px,py,pz){const m=new THREE.Mesh(geo,ma);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
  part(new THREE.BoxGeometry(2.05,.58,4.35),paint,0,.72,0);
@@ -176,7 +176,7 @@ function makeSedan(x,z,color=0x101b25){
  // mirrors, door handles and chrome grille
  for(const side of [-1,1]){part(new THREE.BoxGeometry(.2,.13,.22),paint,side*1.02,1.42,-.72);for(const zz of [-.55,.55])part(new THREE.BoxGeometry(.12,.045,.23),rimMat,side*1.035,1.08,zz)}
  part(new THREE.BoxGeometry(.82,.22,.045),rimMat,0,.83,-2.22);
- g.position.set(x,0,z);scene.add(g);return g;
+ g.position.set(x,0,z);scene.add(g);parkedCarFallbacks.push(g);return g;
 }
 makeSedan(-9,-28,0x101a25);makeSedan(-9,-7,0x252a30);makeSedan(-9,24,0xb6a52e);
 // Tunisian flag and a row of flagpoles along the waterfront.
@@ -248,6 +248,32 @@ vehiclePart(new THREE.BoxGeometry(1.62,.13,.42),vehiclePaint,0,1.02,-1.28);
 for(const side of [-1,1])for(const z of [-1.12,1.12]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.22,12),vehicleRubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*.94,.43,z);vehicle.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.235,10),new THREE.MeshStandardMaterial({color:0x9daab0,metalness:.7,roughness:.3}));hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);vehicle.add(hub);wheel.userData.spin=true;}
 for(const side of [-1,1]){vehiclePart(new THREE.BoxGeometry(.42,.18,.12),vehicleLampMat,side*.52,.8,-1.81);vehiclePart(new THREE.BoxGeometry(.38,.16,.1),new THREE.MeshStandardMaterial({color:0x9e2630,emissive:0x4a080c}),side*.54,.8,1.81);}
 vehicle.position.set(3.8,0,19.5);scene.add(vehicle);let driving=false,lastVehicleLog=0;
+function fitStaticAsset(source,targetHeight){
+ const model=source.clone(true),bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const maxAxis=Math.max(size.x,size.y,size.z)||1,scale=targetHeight/maxAxis;
+ model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+ model.traverse(node=>{if(node.isMesh){node.castShadow=!mobileGraphics;node.receiveShadow=!mobileGraphics;if(node.material){node.material.roughness=Math.max(.48,node.material.roughness??.8);node.material.needsUpdate=true;}}});
+ return model;
+}
+const realisticLoader=new GLTFLoader();
+realisticLoader.load('./assets/realistic/date-palm-tree.glb',gltf=>{
+ const source=gltf.scene;
+ for(const fallback of palmFallbacks)fallback.visible=false;
+ palmPositions.forEach(([x,z],index)=>{const tree=fitStaticAsset(source,6.4);tree.position.x+=x;tree.position.z+=z;tree.rotation.y=(index%4)*Math.PI/2;tree.traverse(n=>{if(n.isMesh)n.castShadow=false});scene.add(tree);});
+ console.info('MAHDIA_REAL_ASSET_LOADED','date-palm-tree',palmPositions.length);
+},undefined,error=>console.error('Real palm asset unavailable; keeping procedural palms.',error));
+realisticLoader.load('./assets/realistic/compact-hatchback.glb',gltf=>{
+ const source=gltf.scene;
+ parkedCarFallbacks.forEach((fallback,index)=>{
+  const pos=fallback.position.clone();fallback.visible=false;
+  const model=fitStaticAsset(source,1.85);model.position.add(pos);model.rotation.y=Math.PI;
+  scene.add(model);
+ });
+ for(const child of [...vehicle.children]){vehicle.remove(child);}
+ const car=fitStaticAsset(source,1.85);car.rotation.y=Math.PI;vehicle.add(car);
+ console.info('MAHDIA_REAL_ASSET_LOADED','compact-hatchback',parkedCarFallbacks.length+1);
+},undefined,error=>console.error('Real hatchback asset unavailable; keeping procedural cars.',error));
+
 // Load the free Ara 3D rigged character generated by GitHub Actions.
 // Keep the articulated fallback until the GLB has loaded successfully.
 let characterMixer=null,characterActions={},activeCharacterMotion='';
