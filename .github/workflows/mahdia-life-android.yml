@@ -196,7 +196,11 @@ jobs:
           X=$((WIDTH / 2))
           Y=$((HEIGHT * 61 / 100))
           echo "Tapping Start near button center at $X,$Y on ${WIDTH}x${HEIGHT}"
-          timeout 20s adb shell input tap "$X" "$Y"
+          timeout 20s adb shell input touchscreen tap "$X" "$Y"
+          sleep 2
+          adb logcat -d -v time > inspection/start-tap-logcat.txt
+          adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/window.xml inspection/window-after-start.xml >/dev/null 2>&1 || true
           # Wait for the actual GLB-ready signal instead of sleeping a fixed 30 seconds.
           # This returns early on fast runners while retaining a 75-second safety limit.
           CHARACTER_READY=0
@@ -217,12 +221,18 @@ jobs:
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
             echo "Start tap did not change the screen; retrying at the exact button center."
-            timeout 20s adb shell input tap "$X" "$((HEIGHT * 62 / 100))"
-            sleep 5
+            timeout 20s adb shell input touchscreen tap "$X" "$((HEIGHT * 62 / 100))"
+            sleep 2
+            adb logcat -d -v time > inspection/start-retry-logcat.txt
+            adb shell uiautomator dump /sdcard/window-retry.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/window-retry.xml inspection/window-after-retry.xml >/dev/null 2>&1 || true
+            sleep 3
             timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           fi
           if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
             echo "ERROR: Start overlay is still visible after taps."
+            adb logcat -d -v time > inspection/android-logcat.txt
+            adb shell dumpsys input > inspection/input-diagnostics.txt
             exit 1
           fi
           # The RTL flex row places the first control (joystick) at the right edge.
