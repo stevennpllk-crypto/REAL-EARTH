@@ -194,7 +194,7 @@ jobs:
           HEIGHT=$(echo "$SIZE" | awk '{print $2}')
           test -n "$WIDTH" && test -n "$HEIGHT"
           X=$((WIDTH / 2))
-          Y=$((HEIGHT * 60 / 100))
+          Y=$((HEIGHT * 61 / 100))
           echo "Tapping Start near button center at $X,$Y on ${WIDTH}x${HEIGHT}"
           timeout 20s adb shell input tap "$X" "$Y"
           # Wait for the actual GLB-ready signal instead of sleeping a fixed 30 seconds.
@@ -217,7 +217,7 @@ jobs:
           timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           if cmp -s inspection/before-start.png inspection/mahdia-life-android.png; then
             echo "Start tap did not change the screen; retrying at the exact button center."
-            timeout 20s adb shell input tap "$X" "$((HEIGHT * 60 / 100))"
+            timeout 20s adb shell input tap "$X" "$((HEIGHT * 62 / 100))"
             sleep 5
             timeout 90s adb exec-out screencap -p > inspection/mahdia-life-android.png
           fi
