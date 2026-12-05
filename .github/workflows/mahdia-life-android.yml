@@ -217,14 +217,14 @@ jobs:
             echo "ERROR: Start overlay is still visible after taps."
             exit 1
           fi
-          # The RTL layout places the joystick at the bottom-right.
-          # The captured 1280px screen includes a 48px Android navigation bar;
-          # subtract it because the joystick is positioned relative to the WebView viewport.
-          JOY_X=$((WIDTH - 132))
+          # The RTL flex row places the first control (joystick) at the right edge.
+          # Its CSS box is 108x108px with 12px horizontal and 14px bottom margins.
+          # The Android screenshot includes a 48px navigation bar below the WebView.
           NAV_BAR_HEIGHT=48
-          JOY_Y=$((HEIGHT - NAV_BAR_HEIGHT - 136))
-          JOY_END_X=$((JOY_X + 55))
-          echo "Testing the bottom-right joystick with navigation-bar inset from ${JOY_X},${JOY_Y} to ${JOY_END_X},${JOY_Y}..."
+          JOY_X=$((WIDTH - 12 - 54))
+          JOY_Y=$((HEIGHT - NAV_BAR_HEIGHT - 14 - 54))
+          JOY_END_X=$((JOY_X - 55))
+          echo "Testing the bottom-right joystick at its CSS center from ${JOY_X},${JOY_Y} to ${JOY_END_X},${JOY_Y}..."
           timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 2500
           sleep 4
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
