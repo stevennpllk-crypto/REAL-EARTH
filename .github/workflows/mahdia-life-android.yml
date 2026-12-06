@@ -247,17 +247,20 @@ jobs:
           # The Android screenshot includes a 48px navigation bar below the WebView.
           NAV_BAR_HEIGHT=48
           # Emulator screenshots are physical pixels while the WebView CSS viewport is half-size (2x density).
-          # Convert the CSS joystick center and bottom offset into screenshot coordinates.
+          # WebView CSS coordinates exclude the Android status bar, while adb input uses full-screen pixels.
+          # Try both plausible vertical origins; both paths remain inside the visible joystick disc.
           JOY_X=$((WIDTH - 2 * 12 - 2 * 54))
           JOY_Y=$((HEIGHT - NAV_BAR_HEIGHT - 2 * 14 - 2 * 54))
-          JOY_END_X=$((JOY_X - 55))
-          echo "Testing the bottom-right joystick at its CSS center from ${JOY_X},${JOY_Y} to ${JOY_END_X},${JOY_Y}..."
-          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 2500
-          sleep 4
+          JOY_END_X=$((JOY_X - 48))
+          JOY_Y_ALT=$((JOY_Y - 48))
+          echo "Testing joystick at ${JOY_X},${JOY_Y} and alternate ${JOY_X},${JOY_Y_ALT}..."
+          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 1200
+          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y_ALT" "$JOY_END_X" "$JOY_Y_ALT" 1200
+          sleep 3
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
-          echo "Joystick interaction logs:"
-          grep -E "MAHDIA_JOY_POINTER_(DOWN|MOVE|END)|MAHDIA_MOVE" inspection/android-logcat.txt || true
+          echo "Joystick and WebView input logs:"
+          grep -E "MAHDIA_(JOY|WEBVIEW|MOVE)" inspection/android-logcat.txt || true
           adb logcat -d -v time > inspection/android-logcat.txt
           if ! grep -q 'MAHDIA_CHARACTER_LOADED' inspection/android-logcat.txt; then
             echo "ERROR: The generated rigged GLB character did not confirm successful loading."
