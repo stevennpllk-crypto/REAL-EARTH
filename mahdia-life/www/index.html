@@ -258,18 +258,31 @@ function fitStaticAsset(source,targetHeight){
  return model;
 }
 const realisticLoader=new GLTFLoader();
-// Replace the city blockout façades with the detailed medina-house GLB.
-realisticLoader.load('./assets/realistic/mahdia-medina-house.glb',gltf=>{
- const source=gltf.scene;
+// One complete authored district: buildings, street furniture, vehicles and pedestrians.
+realisticLoader.load('./assets/models/mediterranean_city_v6_expanded_district.glb',gltf=>{
+ const district=gltf.scene;
+ district.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(district);
+ const size=bounds.getSize(new THREE.Vector3());
+ // The authored district is a long street strip; align its long axis with the town street.
+ district.rotation.y=Math.PI/2;
+ district.updateMatrixWorld(true);
+ const rotatedBounds=new THREE.Box3().setFromObject(district);
+ const rotatedSize=rotatedBounds.getSize(new THREE.Vector3());
+ const scale=Math.min(62/Math.max(rotatedSize.z,1),9/Math.max(rotatedSize.x,1));
+ district.scale.setScalar(scale);
+ district.updateMatrixWorld(true);
+ const placedBounds=new THREE.Box3().setFromObject(district);
+ district.position.x-=placedBounds.getCenter(new THREE.Vector3()).x;
+ district.position.y-=placedBounds.min.y;
+ district.position.z-=placedBounds.getCenter(new THREE.Vector3()).z;
  cityFallbacks.forEach(object=>{object.visible=false;});
- let placed=0;
- for(let z=-52;z<54;z+=11){for(const x of [-17,-1]){
-  const building=fitStaticAsset(source,7.2);
-  building.position.set(x,0,z);
-  scene.add(building);placed++;
- }}
- console.info('MAHDIA_REAL_ASSET_LOADED','medina-house',placed);
-},undefined,error=>console.error('Medina house GLB unavailable; keeping procedural city fallback.',error));
+ district.traverse(node=>{
+  if(node.isMesh){node.castShadow=!mobileGraphics;node.receiveShadow=!mobileGraphics;}
+ });
+ scene.add(district);
+ console.info('MAHDIA_REAL_ASSET_LOADED','expanded-city-district',{meshes:gltf.scene.children.length,width:rotatedSize.z,height:rotatedSize.y,depth:rotatedSize.x});
+},undefined,error=>console.error('Expanded district GLB unavailable; keeping procedural city fallback.',error));
 realisticLoader.load('./assets/realistic/date-palm-tree.glb',gltf=>{
  const source=gltf.scene;
  for(const fallback of palmFallbacks)fallback.visible=false;
