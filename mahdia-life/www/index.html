@@ -59,7 +59,7 @@ const shopSignMats=[new THREE.MeshStandardMaterial({color:0x17445c,roughness:.58
 const shutterMat=new THREE.MeshStandardMaterial({color:0x28536a,roughness:.72});
 const planterMat=new THREE.MeshStandardMaterial({color:0x9d553b,roughness:.88});
 const flowerMats=[new THREE.MeshStandardMaterial({color:0xd94e5d,roughness:.8}),new THREE.MeshStandardMaterial({color:0xf0c34e,roughness:.8}),new THREE.MeshStandardMaterial({color:0xeee0d1,roughness:.8})];
-for(let z=-49;z<52;z+=11){for(const x of [-17,-1]){const detailStart=scene.children.length;const detailStart=scene.children.length;
+for(let z=-49;z<52;z+=11){for(const x of [-17,-1]){const detailStart=scene.children.length;
  const front=z+3.72,idx=(Math.abs(Math.round(z/11))+(x<0?0:1))%3;
  // Ground-floor glass shopfront and timber-like side frames.
  const shopGlass=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.45),new THREE.MeshPhysicalMaterial({color:0x426879,metalness:.18,roughness:.22,transparent:true,opacity:.82,clearcoat:.8}));
@@ -127,7 +127,7 @@ const promenadeOverlay=new THREE.Mesh(new THREE.PlaneGeometry(13,130),stonePbr);
 const roadOverlay=new THREE.Mesh(new THREE.PlaneGeometry(8,130),asphaltPbr);roadOverlay.rotation.x=-Math.PI/2;roadOverlay.position.set(-9,.052,0);scene.add(roadOverlay);
 // Dense but lightweight Mediterranean facade details.
 const trimMat=mat(0xf4ead8),balconyMetal=new THREE.MeshStandardMaterial({color:0x263b48,metalness:.62,roughness:.42}),awningMats=[mat(0x1e5572),mat(0xb74b39),mat(0xe7dfc8)];
-for(let z=-49;z<52;z+=11){for(const x of [-17,-1]){
+for(let z=-49;z<52;z+=11){for(const x of [-17,-1]){const detailStart=scene.children.length;
  const front=z+3.62;
  // cornice and horizontal plaster bands
  box(x,4.15,front,4.9,.13,.16,trimMat);
