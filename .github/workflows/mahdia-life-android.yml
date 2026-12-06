@@ -254,7 +254,7 @@ jobs:
           JOY_END_X=$((JOY_X - 48))
           JOY_Y_ALT=$((JOY_Y - 48))
           echo "Testing joystick center tap at ${JOY_X},${JOY_Y}, then two drag paths..."
-          adb logcat -c
+          # Preserve the earlier GLB character-load confirmation in logcat for the final assertions.
           timeout 20s adb shell input touchscreen tap "$JOY_X" "$JOY_Y"
           sleep 1
           echo "Joystick center-tap input events:"
