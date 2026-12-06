@@ -253,9 +253,14 @@ jobs:
           JOY_Y=$((HEIGHT - NAV_BAR_HEIGHT - 2 * 14 - 2 * 54))
           JOY_END_X=$((JOY_X - 48))
           JOY_Y_ALT=$((JOY_Y - 48))
-          echo "Testing joystick at ${JOY_X},${JOY_Y} and alternate ${JOY_X},${JOY_Y_ALT}..."
-          timeout 20s adb shell input swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 1200
-          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y_ALT" "$JOY_END_X" "$JOY_Y_ALT" 1200
+          echo "Testing joystick center tap at ${JOY_X},${JOY_Y}, then two drag paths..."
+          adb logcat -c
+          timeout 20s adb shell input touchscreen tap "$JOY_X" "$JOY_Y"
+          sleep 1
+          echo "Joystick center-tap input events:"
+          adb logcat -d -v time | grep -E "MAHDIA_(JOY|WEBVIEW)" || true
+          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 1600
+          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y_ALT" "$JOY_END_X" "$JOY_Y_ALT" 1600
           sleep 3
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
