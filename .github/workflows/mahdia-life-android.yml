@@ -259,8 +259,24 @@ jobs:
           sleep 1
           echo "Joystick center-tap input events:"
           adb logcat -d -v time | grep -E "MAHDIA_(JOY|WEBVIEW)" || true
-          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y" "$JOY_END_X" "$JOY_Y" 1600
-          timeout 20s adb shell input touchscreen swipe "$JOY_X" "$JOY_Y_ALT" "$JOY_END_X" "$JOY_Y_ALT" 1600
+          # Inject a real DOWN/MOVE/UP sequence. Some emulator builds collapse
+          # shell "swipe" into a tap for WebView pointer capture, so explicitly
+          # send intermediate motion samples and verify that the joystick sees them.
+          adb shell input motionevent DOWN "$JOY_X" "$JOY_Y"
+          for step in $(seq 1 12); do
+            STEP_X=$((JOY_X - step * 6))
+            adb shell input motionevent MOVE "$STEP_X" "$JOY_Y"
+            sleep 0.12
+          done
+          adb shell input motionevent UP "$JOY_END_X" "$JOY_Y"
+          sleep 0.4
+          adb shell input motionevent DOWN "$JOY_X" "$JOY_Y_ALT"
+          for step in $(seq 1 12); do
+            STEP_X=$((JOY_X - step * 6))
+            adb shell input motionevent MOVE "$STEP_X" "$JOY_Y_ALT"
+            sleep 0.12
+          done
+          adb shell input motionevent UP "$JOY_END_X" "$JOY_Y_ALT"
           sleep 3
           timeout 90s adb exec-out screencap -p > inspection/after-movement.png
           adb logcat -d -v time > inspection/android-logcat.txt
