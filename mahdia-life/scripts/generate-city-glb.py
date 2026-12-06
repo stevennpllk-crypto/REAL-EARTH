@@ -24,6 +24,7 @@ def box(n,pos,size,k):
  g.visual.material=mat(k); scene.add_geometry(g,node_name=n,geom_name=n)
 def cyl(n,pos,r,h,k,sections=12):
  g=trimesh.creation.cylinder(radius=r,height=h,sections=sections)
+ g.apply_transform(trimesh.transformations.rotation_matrix(1.57079632679,[1,0,0]))
  g.apply_translation(pos); g.visual.material=mat(k)
  scene.add_geometry(g,node_name=n,geom_name=n)
 # Whitewashed 4.8 x 7 m house, ground + two upper levels.
