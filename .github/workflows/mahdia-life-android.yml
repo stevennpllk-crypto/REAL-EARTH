@@ -79,6 +79,13 @@ jobs:
           test -s www/assets/realistic/date-palm-tree.glb
           test -s www/assets/realistic/compact-hatchback.glb
           ls -lh www/assets/realistic/*.glb
+      - name: Generate detailed Mahdia medina house GLB
+        run: |
+          python3 -m venv /tmp/mahdia-model-venv
+          /tmp/mahdia-model-venv/bin/pip install --disable-pip-version-check trimesh==4.4.9
+          /tmp/mahdia-model-venv/bin/python scripts/generate-city-glb.py --output www/assets/realistic/mahdia-medina-house.glb
+          test -s www/assets/realistic/mahdia-medina-house.glb
+          ls -lh www/assets/realistic/mahdia-medina-house.glb
       - name: Validate Three.js module JavaScript syntax
         run: |
           node -e "const fs=require('fs');const s=fs.readFileSync('www/index.html','utf8');const m=s.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/);if(!m)throw new Error('Three.js module script not found');fs.writeFileSync('/tmp/mahdia-life-module.mjs',m[1]);"
