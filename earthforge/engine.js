@@ -4,7 +4,7 @@ const canvas=document.querySelector('#view');
 const output=document.querySelector('#console');
 const tree=document.querySelector('#tree');
 const properties=document.querySelector('#properties');
-const log=(message)=>{output.textContent+='\\n'+message;output.scrollTop=output.scrollHeight;};
+const log=(message)=>{output.textContent+='\n'+message;output.scrollTop=output.scrollHeight;};
 
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
