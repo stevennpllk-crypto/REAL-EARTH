@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10151f">
+<title>EarthForge Engine 0.1</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><span class="mark">◆</span><span>EARTH<span class="blue">FORGE</span></span><small>ENGINE 0.1</small></div>
+ <div class="actions"><button id="newScene">مشهد جديد</button><button class="primary" id="saveScene">تصدير المشهد</button></div>
+</header>
+<main class="layout">
+ <aside class="panel hierarchy">
+  <div class="panel-title">تسلسل المشهد <span>HIERARCHY</span></div>
+  <div id="tree" class="tree">
+   <button data-system="camera">◉ الكاميرا الرئيسية</button>
+   <button data-system="light">☼ الإضاءة الرئيسية</button>
+   <button data-system="grid">▦ شبكة الأرضية</button>
+  </div>
+  <div class="panel-title create-title">إنشاء عنصر <span>CREATE</span></div>
+  <div class="create-tools"><button id="addCube">＋ مكعب</button><button id="addSphere">＋ كرة</button><button id="addCylinder">＋ أسطوانة</button><button id="addLight">＋ ضوء</button></div>
+ </aside>
+ <section class="viewport">
+  <canvas id="view"></canvas>
+  <div class="viewport-label"><b>SCENE VIEW</b><span>Perspective · Realtime</span></div>
+  <div class="hint">اسحب للتدوير · قرّب بإصبعين</div>
+ </section>
+ <aside class="panel inspector">
+  <div class="panel-title">الخصائص <span>INSPECTOR</span></div>
+  <div id="properties" class="properties"><p class="muted">اختر عنصراً من تسلسل المشهد لتعديل خصائصه.</p></div>
+ </aside>
+ <section class="bottom panel">
+  <div class="bottom-col"><div class="panel-title">ملفات المشروع <span>PROJECT</span></div><pre>EarthForge/
+ ├─ Scenes/
+ ├─ Scripts/
+ ├─ Materials/
+ └─ Assets/</pre></div>
+  <div class="bottom-col"><div class="panel-title">سجل النظام <span>CONSOLE</span></div><pre id="console">EarthForge Engine 0.1 initialized.
+Three.js viewport starting…</pre></div>
+ </section>
+</main>
+<script type="module" src="./engine.js"></script>
+</body>
+</html>
