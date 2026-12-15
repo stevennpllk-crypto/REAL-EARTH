@@ -1,0 +1,32 @@
+name: EarthForge validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "earthforge/**"
+      - ".github/workflows/earthforge-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "earthforge/**"
+      - ".github/workflows/earthforge-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check earthforge/engine.js && node --check earthforge/validate.mjs
+      - name: Validate editor structure and mobile hooks
+        run: node earthforge/validate.mjs
